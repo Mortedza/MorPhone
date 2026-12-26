@@ -2,9 +2,33 @@
 
 این مخزن نسخهٔ شخصی ما از [Tether](https://github.com/amirwmr/tether) را برای آیفون می‌سازد. سیم‌کارت‌ها در POCO M7 می‌مانند. آیفون از طریق بلوتوث رمزگذاری‌شده به پوکو وصل می‌شود تا با همان شماره‌ها تماس بگیریم، پیامک بفرستیم و مخاطبان و سابقهٔ تماس را ببینیم. برای این ارتباط به سرور واسط نیاز نداریم.
 
-**آخرین نسخهٔ بررسی‌شده در این راهنما** [v1.3.8-iphone.3](https://github.com/PeexellZ/tether-iphone-build/releases/tag/v1.3.8-iphone.3) است. [ساخت موفق در GitHub Actions](https://github.com/PeexellZ/tether-iphone-build/actions/runs/51952393833) و وجود افزونه در IPA بررسی شده است. آزمایش کامل تماس دوطرفه، ظاهر آیلند و اتصال طولانی‌مدت روی این دو دستگاه هنوز باقی مانده است.
+## نسخهٔ آزمایشی شخصی ۴
 
-## دانلود و نصب
+شاخهٔ [dev/iphone-4](https://github.com/PeexellZ/tether-iphone-build/tree/dev/iphone-4) شامل تغییرات آیفون و پوکو است. فایل‌ها در [پیش‌نویس‌های خصوصی GitHub](https://github.com/PeexellZ/tether-iphone-build/releases) نگهداری می‌شوند. [شرح تغییرات و نتایج آزمون](CHANGELOG.md) را ببین. نصب و تماس روی دو گوشی واقعی هنوز بررسی نشده است.
+
+### نصب روی POCO M7 و iPhone 17
+
+1. **قبل از جفت‌سازی دوباره** صبر کن تا صف ارسال خالی شود و از پیش‌نویس‌های مهم آیفون کپی بگیر. جفت‌سازی، داده‌های محلی برنامه را از نو می‌سازد. برای برگشت به نسخهٔ قبلی هم ممکن است به اسکن دوباره نیاز داشته باشی.
+2. فایل `Tether-POCO.apk` را نصب کن. شناسهٔ برنامه `app.tether.android.poco` است و با نسخهٔ رسمی فرق دارد. نسخهٔ قبلی را متوقف کن تا هم‌زمان برای بلوتوث و تماس فعال نباشند. فقط Tether POCO را برنامهٔ پیش‌فرض تماس قرار بده.
+3. مجوزهای تماس، مخاطبان، بلوتوث، پیامک و اعلان‌ها را برای برنامهٔ جدید بررسی کن. در HyperOS گزینه‌های Background autostart و No restrictions را برای همان برنامه فعال کن. در صورت نیاز Wireless debugging را تنظیم کن تا Audio helper در وضعیت Running قرار گیرد.
+4. فایل `Tether-Island.ipa` را در MyUD با حفظ افزونهٔ TetherIsland امضا و نصب کن. دسترسی بلوتوث، اعلان‌ها و Live Activities را بررسی کن. نام برنامه روی آیفون Cellular است.
+5. روی پوکو Pair iPhone و روی آیفون در Link گزینهٔ Pair with Android phone را انتخاب کن. QR جدید را اسکن کن و Show on Dynamic Island را بزن.
+
+در نمای فشرده، خط دوم زیر خط اول است. وقتی دریافت اطلاعات عقب بیفتد، آخرین آنتن‌ها می‌مانند. قطع واقعی بلوتوث با آیکون قطع و ردیف‌های خالی مشخص می‌شود. در تب Link وضعیت هر سیم‌کارت، باتری و زمان آخرین دریافت را ببین. اجرای پس‌زمینه و مدت Live Activity به iOS وابسته است. پس از پایان فعالیت، دوباره از Link آن را شروع کن.
+
+در گفت‌وگو، روی نام مخاطب برای گزینه‌ها و روی علامت مثبت برای انتخاب سیم‌کارت بزن. در صفحهٔ تماس، گزینهٔ More برای برگشت به برنامه یا مخاطبان است.
+
+### بازگشت به نسخهٔ قبلی
+
+روی پوکو نسخهٔ شخصی را متوقف و نسخهٔ رسمی را دوباره پیش‌فرض تماس کن. وضعیت Audio helper را بررسی کن. برای نصب نسخهٔ قبلی آیفون از جدول زیر استفاده کن. پیش از هر جفت‌سازی دوباره به هشدار مرحلهٔ اول توجه کن.
+
+### ساخت‌های بررسی‌شده
+
+- [ساخت و امضای APK پوکو](https://github.com/PeexellZ/tether-iphone-build/actions/runs/51968561264)
+- [ساخت آیفون و شبیه‌ساز](https://github.com/PeexellZ/tether-iphone-build/actions/runs/51969188042)
+- [آخرین اصلاح نمایش و بررسی تماس آزمایشی](https://github.com/PeexellZ/tether-iphone-build/actions/runs/51969984650)
+
+## دانلود و نصب نسخهٔ قبلی iphone.3
 
 | دستگاه | فایل | روش نصب |
 | --- | --- | --- |
@@ -20,7 +44,7 @@
 
 [راهنمای فارسی پروژهٔ اصلی](https://github.com/amirwmr/tether/blob/e0a79c1d222fd45b3e3e0d306cc7b4b80487f3e6/docs/fa/README.md)
 
-## چه چیزی تغییر داده‌ایم؟
+## تغییرات تا نسخهٔ iphone.3
 
 هدف طراحی نزدیک شدن به Messages و Phone خود آیفون است. فارسی و چیدمان راست‌به‌چپ را در کنار انگلیسی حفظ می‌کنیم.
 
@@ -36,14 +60,15 @@
 
 ## ادامهٔ توسعه با Codex روی ویندوز
 
-سورس کامل همین نسخه روی شاخهٔ اصلی قرار دارد. برای شروع در PowerShell این دو دستور را اجرا کن و پوشهٔ مخزن را در Codex باز کن.
+پایهٔ iphone.3 روی main و نسخهٔ شخصی ۴ روی dev/iphone-4 است. برای شروع در PowerShell این دو دستور را اجرا کن و پوشهٔ مخزن را در Codex باز کن.
 
 ```powershell
 git clone https://github.com/PeexellZ/tether-iphone-build.git
 Set-Location tether-iphone-build
+git switch dev/iphone-4
 ```
 
-اگر مخزن را از قبل داری، ابتدا `git status` را بررسی کن و روی شاخهٔ main با `git pull --ff-only` آن را به‌روز کن. نیازی به دریافت مخزن دیگری یا اعمال پچ نیست.
+اگر مخزن را از قبل داری، ابتدا `git status` را بررسی کن و روی شاخهٔ dev/iphone-4 با `git pull --ff-only` آن را به‌روز کن. نیازی به دریافت مخزن دیگری یا اعمال پچ نیست.
 
 پایهٔ پروژه [نسخهٔ ۱.۳.۸ تتر](https://github.com/amirwmr/tether/tree/e0a79c1d222fd45b3e3e0d306cc7b4b80487f3e6) است. [راهنمای اصلی](README.upstream.md)، [راهنمای ساخت](docs/BUILD.md) و [تست‌ها](docs/TESTING.md) را هم ببین. گردش‌های کاری پروژهٔ بالادستی در [پوشهٔ مرجع](docs/upstream-workflows) نگهداری می‌شوند.
 
@@ -59,6 +84,10 @@ Set-Location tether-iphone-build
 | `ios/Tether/Views/MessagesViews.swift`، `PhoneViews.swift` و `RootView.swift` | پیام‌ها، تماس‌های اخیر، شماره‌گیر و ظاهر کلی |
 | `ios/Tether/App/TetherApp.swift` و `ios/Tether/Model/AppModel.swift` | چرخهٔ برنامه، اتصال پس‌زمینه و انتقال وضعیت پوکو |
 | `ios/project.yml` و `ios/Tether/Resources/Info.plist` | تعریف و جاسازی افزونه و فعال‌سازی Live Activities |
+
+### ساخت APK پوکو
+
+گردش کار [Build Tether POCO](https://github.com/PeexellZ/tether-iphone-build/actions/workflows/android-host.yml) را روی شاخهٔ شخصی اجرا کن. امضا با کلید ثابت از اسرار مخزن `POCO_P12` و `POCO_PASS` انجام می‌شود. کلید و رمز را وارد سورس یا گزارش نکن. امضا و شناسه قبل از ساخت پیش‌نویس بررسی می‌شوند.
 
 ### ساخت IPA بدون مک شخصی
 
