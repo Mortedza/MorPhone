@@ -17,20 +17,21 @@ jobs:
           git apply --unidiff-zero - <<'TETHER_PATCH'
           diff --git a/ios/Island/Island.swift b/ios/Island/Island.swift
           new file mode 100644
-          index 0000000..9de25c9
+          index 0000000..e9381a3
           --- /dev/null
           +++ b/ios/Island/Island.swift
-          @@ -0,0 +1,107 @@
+          @@ -0,0 +1,134 @@
           +import ActivityKit
           +import SwiftUI
           +import WidgetKit
           +
           +@main
           +struct TetherIsland: Widget {
+          +
           +    var body: some WidgetConfiguration {
           +        ActivityConfiguration(for: PhoneStatus.self) { context in
           +            HStack(spacing: 14) {
-          +                Reception(context: context)
+          +                Connection(context: context)
           +                VStack(alignment: .leading, spacing: 5) {
           +                    Text(context.attributes.name).font(.headline).lineLimit(1)
           +                    Networks(context: context)
@@ -43,7 +44,7 @@ jobs:
           +            .foregroundStyle(.white)
           +        } dynamicIsland: { context in
           +            DynamicIsland {
-          +                DynamicIslandExpandedRegion(.leading) { Reception(context: context) }
+          +                DynamicIslandExpandedRegion(.leading) { Connection(context: context) }
           +                DynamicIslandExpandedRegion(.center) {
           +                    Text(context.attributes.name).font(.headline).lineLimit(1)
           +                }
@@ -52,26 +53,52 @@ jobs:
           +                    Networks(context: context).padding(.top, 5)
           +                }
           +            } compactLeading: {
-          +                Reception(context: context)
+          +                CompactSide(context: context, leading: true)
           +            } compactTrailing: {
-          +                Charge(context: context)
+          +                CompactSide(context: context, leading: false)
           +            } minimal: {
-          +                Reception(context: context)
+          +                Connection(context: context)
           +            }
           +        }
           +    }
           +}
           +
-          +private struct Reception: View {
+          +private struct CompactSide: View {
+          +    @Environment(\.layoutDirection) private var direction
+          +    let context: ActivityViewContext<PhoneStatus>
+          +    let leading: Bool
+          +    var body: some View {
+          +        if leading == (direction == .leftToRight) { Connection(context: context) }
+          +        else { DualSignal(context: context) }
+          +    }
+          +}
+          +
+          +private struct Connection: View {
           +    let context: ActivityViewContext<PhoneStatus>
           +    var body: some View {
-          +        if context.isStale || !context.state.connected {
-          +            Image(systemName: context.isStale ? "clock" : "antenna.radiowaves.left.and.right.slash")
-          +                .foregroundStyle(.orange)
-          +        } else if let line = context.state.lines.first {
-          +            Bars(level: line.bars)
+          +        if context.isStale {
+          +            Image(systemName: "clock.fill").foregroundStyle(.orange).accessibilityLabel(Text("Status outdated"))
+          +        } else if context.state.connected {
+          +            Image(systemName: "link").foregroundStyle(.green).accessibilityLabel(Text("Connected"))
           +        } else {
-          +            Image(systemName: "link").foregroundStyle(.mint)
+          +            Image(systemName: "antenna.radiowaves.left.and.right.slash")
+          +                .foregroundStyle(.red).accessibilityLabel(Text("Disconnected"))
+          +        }
+          +    }
+          +}
+          +
+          +private struct DualSignal: View {
+          +    let context: ActivityViewContext<PhoneStatus>
+          +    var body: some View {
+          +        if context.isStale || !context.state.connected || context.state.lines.isEmpty {
+          +            Text("—").foregroundStyle(.secondary)
+          +        } else {
+          +            HStack(spacing: 4) {
+          +                ForEach(context.state.lines.sorted { $0.slot < $1.slot }, id: \.slot) { line in
+          +                    Bars(level: line.bars)
+          +                        .accessibilityLabel(Text("SIM \(line.slot), \(line.bars)/4"))
+          +                }
+          +            }.environment(\.layoutDirection, .leftToRight)
           +        }
           +    }
           +}
@@ -253,8 +280,41 @@ jobs:
           +        active = observed != nil
           +    }
           +}
+          diff --git a/ios/Tether/App/TetherApp.swift b/ios/Tether/App/TetherApp.swift
+          index 93a7ce7..6556d7f 100644
+          --- a/ios/Tether/App/TetherApp.swift
+          +++ b/ios/Tether/App/TetherApp.swift
+          @@ -122,0 +123,24 @@ final class Router {
+          +/// Give an in-flight BLE handshake a short window to finish when iOS suspends the UI.
+          +/// Discovery and subsequent wakeups belong to CoreBluetooth.
+          +@MainActor
+          +enum BackgroundHandshake {
+          +    private static var task = UIBackgroundTaskIdentifier.invalid
+          +    static func update(_ state: TetherLink.State) {
+          +        switch state {
+          +        case .connecting, .handshaking:
+          +            guard task == .invalid, UIApplication.shared.applicationState != .active else { return }
+          +            task = UIApplication.shared.beginBackgroundTask(withName: "Finish Bluetooth connection") {
+          +                MainActor.assumeIsolatedCompat { finish() }
+          +            }
+          +        default: finish()
+          +        }
+          +    }
+          +
+          +    static func finish() {
+          +        guard task != .invalid else { return }
+          +        let previous = task
+          +        task = .invalid
+          +        UIApplication.shared.endBackgroundTask(previous)
+          +    }
+          +}
+          +
+          @@ -143,0 +168 @@ struct TetherApp: App {
+          +                if p == .background { BackgroundHandshake.update(AppModel.shared.linkState) }
+          @@ -144,0 +170 @@ struct TetherApp: App {
+          +                    BackgroundHandshake.finish()
           diff --git a/ios/Tether/Model/AppModel.swift b/ios/Tether/Model/AppModel.swift
-          index a67442f..e4c7a77 100644
+          index a67442f..2511d2e 100644
           --- a/ios/Tether/Model/AppModel.swift
           +++ b/ios/Tether/Model/AppModel.swift
           @@ -447,0 +448 @@ final class AppModel {
@@ -263,7 +323,9 @@ jobs:
           +        if #available(iOS 16.2, *) { LinkActivity.end() }
           @@ -765,0 +768 @@ final class AppModel {
           +        defer { if #available(iOS 16.2, *) { LinkActivity.refresh(self) } }
-          @@ -810,0 +814 @@ final class AppModel {
+          @@ -768,0 +772 @@ final class AppModel {
+          +        if !Self.runningTests { BackgroundHandshake.update(s) }
+          @@ -810,0 +815 @@ final class AppModel {
           +                if #available(iOS 16.2, *) { LinkActivity.refresh(self) }
           diff --git a/ios/Tether/Resources/Info.plist b/ios/Tether/Resources/Info.plist
           index e712d72..6c0564f 100644
@@ -284,6 +346,106 @@ jobs:
           @@ -98,0 +103,2 @@
           +"Outgoing call" = "تماس خروجی";
           +"Declined call" = "تماس ردشده";
+          diff --git a/ios/Tether/Views/InCallView.swift b/ios/Tether/Views/InCallView.swift
+          index 0a55e57..7cbef5f 100644
+          --- a/ios/Tether/Views/InCallView.swift
+          +++ b/ios/Tether/Views/InCallView.swift
+          @@ -6 +6 @@ import SwiftUI
+          -/// round controls, the red end button centred below. Actions go through CallKit so the system
+          +/// round controls, the red end button in the bottom row. Actions go through CallKit so the system
+          @@ -25 +25 @@ struct InCallView: View {
+          -                        .padding(.top, 60)
+          +                        .padding(.top, 12)
+          @@ -35,3 +35,4 @@ struct InCallView: View {
+          -                    Spacer()
+          -                    bottomRow(call)
+          -                        .padding(.bottom, 48)
+          +                    if keypad {
+          +                        bottomRow(call).padding(.top, 20)
+          +                    }
+          +                    Color.clear.frame(height: keypad ? 12 : 40)
+          @@ -39 +40 @@ struct InCallView: View {
+          -                .padding(.horizontal, 32)
+          +                .padding(.horizontal, 18)
+          @@ -56 +57 @@ struct InCallView: View {
+          -                        .blur(radius: 28, opaque: true)
+          +                        .blur(radius: 10, opaque: true)
+          @@ -60,2 +61,4 @@ struct InCallView: View {
+          -                LinearGradient(colors: [Color(red: 0.05, green: 0.22, blue: 0.21), .black], startPoint: .top, endPoint: .bottom)   // theme: ok, the accent darkened to black behind the call
+          -                    .opacity(0.9)
+          +                LinearGradient(colors: [.indigo.opacity(0.55), .gray.opacity(0.38), .black],
+          +                               startPoint: .topLeading, endPoint: .bottomTrailing)
+          +                RadialGradient(colors: [.blue.opacity(0.26), .clear], center: .topTrailing,
+          +                               startRadius: 0, endRadius: 420)
+          @@ -86,5 +89,6 @@ struct InCallView: View {
+          -            if !keypad, let img = photo(call) {
+          -                Image(uiImage: img).resizable().scaledToFill()
+          -                    .frame(width: 112, height: 112).clipShape(Circle())
+          -                    .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
+          -                    .padding(.top, 4).padding(.bottom, 6)
+          +            if !keypad {
+          +                Avatar(name: call.name ?? call.number, photo: model.photo(for: call.number), size: 96)
+          +                    .overlay(Circle().stroke(.white.opacity(0.2), lineWidth: 1))
+          +                    .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
+          +                    .padding(.vertical, 10)
+          +                    .accessibilityHidden(true)
+          @@ -97 +101 @@ struct InCallView: View {
+          -                    .font(.system(size: 34, weight: .regular))
+          +                    .font(.system(size: 36, weight: .medium))
+          @@ -123 +127 @@ struct InCallView: View {
+          -        return Grid(horizontalSpacing: 26, verticalSpacing: 26) {
+          +        return Grid(horizontalSpacing: 22, verticalSpacing: 20) {
+          @@ -142 +146 @@ struct InCallView: View {
+          -            }
+          +            }.disabled(!enabled)
+          @@ -144,5 +147,0 @@ struct InCallView: View {
+          -                RoundControl(icon: "person.badge.plus", label: "Add", on: false) {}
+          -                    .disabled(true).opacity(0.4)
+          -                    .accessibilityIdentifier("incall.add")
+          -                RoundControl(icon: "circle.grid.3x3.fill", label: "Keypad", on: false) { keypad = true }
+          -                    .accessibilityIdentifier("incall.keypad")
+          @@ -152 +151,9 @@ struct InCallView: View {
+          -                .accessibilityIdentifier("incall.contacts")
+          +                .accessibilityIdentifier("incall.contacts").disabled(!enabled)
+          +                VStack(spacing: 8) {
+          +                    CallButton(color: .red, icon: "phone.down.fill") { model.calls.end(call.uuid) }
+          +                        .accessibilityIdentifier("incall.end")
+          +                        .disabled(!enabled && call.endTone == nil)
+          +                    Text("End").font(.system(size: 13, weight: .medium))
+          +                }
+          +                RoundControl(icon: "circle.grid.3x3.fill", label: "Keypad", on: false) { keypad = true }
+          +                    .accessibilityIdentifier("incall.keypad").disabled(!enabled)
+          @@ -155 +162 @@ struct InCallView: View {
+          -        .disabled(!enabled)
+          +
+          @@ -261 +268 @@ struct AudioRouteMenu: View {
+          -                    .background(onAccessory || call.speaker ? Color.white : Color.white.opacity(0.16), in: Circle())
+          +                    .callSurface(selected: onAccessory || call.speaker)
+          @@ -270,0 +278,18 @@ struct AudioRouteMenu: View {
+          +private extension View {
+          +    @ViewBuilder func callSurface(selected: Bool) -> some View {
+          +        if selected {
+          +            background(.white, in: Circle())
+          +        } else {
+          +            #if compiler(>=6.2)
+          +            if #available(iOS 26, *) {
+          +                glassEffect(.regular.interactive(), in: Circle())
+          +            } else {
+          +                background(.thinMaterial, in: Circle())
+          +            }
+          +            #else
+          +            background(.thinMaterial, in: Circle())
+          +            #endif
+          +        }
+          +    }
+          +}
+          +
+          @@ -285 +310 @@ struct RoundControl: View {
+          -                    .background(on ? Color.white : Color.white.opacity(0.16), in: Circle())
+          +                    .callSurface(selected: on)
+          @@ -338 +363 @@ struct KeypadPad: View {
+          -                            .background(Color.white.opacity(0.16), in: Circle())
+          +                            .callSurface(selected: false)
           diff --git a/ios/Tether/Views/LinkViews.swift b/ios/Tether/Views/LinkViews.swift
           index 0bbeafa..7e23bf5 100644
           --- a/ios/Tether/Views/LinkViews.swift
@@ -442,6 +604,16 @@ jobs:
           -        .preferredColorScheme(.dark)
           -        .tint(Color("AccentColor"))
           +        .tint(.blue)
+          diff --git a/ios/TetherUITests/CallScreenUITests.swift b/ios/TetherUITests/CallScreenUITests.swift
+          index 5f9ec2c..30f741d 100644
+          --- a/ios/TetherUITests/CallScreenUITests.swift
+          +++ b/ios/TetherUITests/CallScreenUITests.swift
+          @@ -11 +11 @@ final class CallScreenUITests: TetherUITestCase {
+          -        for id in ["incall.speaker", "incall.hold", "incall.mute", "incall.keypad", "incall.contacts", "incall.add", "incall.hide"] {
+          +        for id in ["incall.speaker", "incall.hold", "incall.mute", "incall.keypad", "incall.contacts", "incall.hide"] {
+          @@ -15 +15 @@ final class CallScreenUITests: TetherUITestCase {
+          -        XCTAssertFalse(element("incall.add").isEnabled, "Add is on (not supported)")
+          +        XCTAssertFalse(element("incall.add").exists, "Unsupported Add action should be hidden")
           diff --git a/ios/project.yml b/ios/project.yml
           index b172bde..093af02 100644
           --- a/ios/project.yml
