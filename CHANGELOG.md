@@ -9,6 +9,12 @@
 - نام و متن‌های قابل‌مشاهدهٔ هر دو برنامه به MorPhone تغییر کردند. آیکن آیفون مطابق عکس ارسالی و آیکن پوکو با حرف M طراحی شد.
 - شناسه‌های نصب و امضای قبلی حفظ شدند. شمارهٔ نسخه افزایش یافت.
 - آزمون روی دستگاه واقعی و بررسی سازگاری امضای MyUD همچنان لازم است.
+#### نتیجهٔ بررسی MorPhone
+
+- ساخت نهایی IPA با نسخهٔ 1.3.8 و شمارهٔ ساخت 1030904 و افزونهٔ Live Activity انجام شد. آزمون باز کردن گفت‌وگو، برگشت با دکمهٔ سفارشی و باز کردن گفت‌وگوی دوم در شبیه‌ساز iPhone 17 با iOS 26.2 موفق بود. هر دو آزمون واحد تازه‌سازی وضعیت و نمایش ایموجی نیز موفق بودند.
+- ساخت و امضای APK نهایی پوکو با شناسهٔ app.tether.android.poco و شمارهٔ نسخهٔ 1030904 موفق بود. امضای v2 و v3 و تطابق گواهی با نسخهٔ قبلی بررسی شد.
+- [ساخت آیفون و آزمون شبیه‌ساز](https://github.com/PeexellZ/tether-iphone-build/actions/runs/51976220839) · [ساخت و امضای پوکو](https://github.com/PeexellZ/tether-iphone-build/actions/runs/51975217395)
+- [IPA بدون امضا](https://github.com/PeexellZ/tether-iphone-build/releases/tag/untagged-c659e9fb650777c8d5b2) · [APK امضاشده](https://github.com/PeexellZ/tether-iphone-build/releases/tag/untagged-fc85824e995ee20ac196) · [تصاویر شبیه‌ساز](https://github.com/PeexellZ/tether-iphone-build/releases/tag/untagged-fba269537c1040c7f1c5)
 
 
 ### نسخهٔ شخصی ۴ برای آیفون و پوکو

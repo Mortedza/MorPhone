@@ -1,7 +1,14 @@
-# Tether برای POCO M7 و iPhone 17
+# MorPhone برای POCO M7 و iPhone 17
 
 این مخزن نسخهٔ شخصی ما از [Tether](https://github.com/amirwmr/tether) را برای آیفون می‌سازد. سیم‌کارت‌ها در POCO M7 می‌مانند. آیفون از طریق بلوتوث رمزگذاری‌شده به پوکو وصل می‌شود تا با همان شماره‌ها تماس بگیریم، پیامک بفرستیم و مخاطبان و سابقهٔ تماس را ببینیم. برای این ارتباط به سرور واسط نیاز نداریم.
 
+## نسخهٔ MorPhone
+
+این نسخهٔ شخصی از Tether با نام و آیکن MorPhone برای هر دو دستگاه، فاصلهٔ مناسب نام مخاطب از آواتار در گفت‌وگو و اصلاح دکمهٔ بازگشت از پیامک آماده شده است. آزمون رابط آیفون، ساخت دو برنامه و امضای نسخهٔ POCO موفق بودند. نصب و تماس روی دو گوشی واقعی هنوز بررسی نشده است.
+
+[دانلود IPA بدون امضا](https://github.com/PeexellZ/tether-iphone-build/releases/tag/untagged-c659e9fb650777c8d5b2) · [دانلود APK امضاشده](https://github.com/PeexellZ/tether-iphone-build/releases/tag/untagged-fc85824e995ee20ac196) · [تصاویر شبیه‌ساز](https://github.com/PeexellZ/tether-iphone-build/releases/tag/untagged-fba269537c1040c7f1c5)
+
+برای نصب آیفون از MyUD با حفظ افزونهٔ Live Activity استفاده کن. نام برنامه در هر دو دستگاه MorPhone است. شناسهٔ بستهٔ پوکو و کلید امضا مثل نسخهٔ شخصی قبلی هستند. [نتایج آزمون](CHANGELOG.md) را ببین.
 ## نسخهٔ آزمایشی شخصی ۴
 
 شاخهٔ [dev/iphone-4](https://github.com/PeexellZ/tether-iphone-build/tree/dev/iphone-4) شامل تغییرات آیفون و پوکو است. فایل‌ها در [پیش‌نویس‌های خصوصی GitHub](https://github.com/PeexellZ/tether-iphone-build/releases) نگهداری می‌شوند. [شرح تغییرات و نتایج آزمون](CHANGELOG.md) را ببین. نصب و تماس روی دو گوشی واقعی هنوز بررسی نشده است.
