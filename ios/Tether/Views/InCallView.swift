@@ -131,11 +131,13 @@ struct InCallView: View {
                         model.showCallScreen = false
                         model.callScreenDismissed = true
                     } label: { Label("Hide call screen", systemImage: "chevron.down") }
+                    .accessibilityIdentifier("incall.hide")
                     Button {
                         model.showCallScreen = false
                         model.callScreenDismissed = true
                         Router.shared.tab = .contacts
                     } label: { Label("Contacts", systemImage: "person.crop.circle") }
+                    .accessibilityIdentifier("incall.contacts")
                     if let sim = model.simName(call.sub) { Label(sim, systemImage: "simcard") }
                 } label: {
                     VStack(spacing: 8) {

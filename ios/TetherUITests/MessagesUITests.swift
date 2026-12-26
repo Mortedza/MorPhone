@@ -48,8 +48,7 @@ final class MessagesUITests: TetherUITestCase {
     func testSearchShowsHitsAndOpeningOneWorks() {
         launch()
         openMessages()
-        let field = app.searchFields.firstMatch
-        if !field.exists { app.swipeDown() }   // the search field sits under the large title until pulled down
+        let field = element("messages.search")
         tap(field)
         field.typeText("booked")
         wait(element("searchHit.5"), "no hit for a word in a message")
@@ -61,7 +60,7 @@ final class MessagesUITests: TetherUITestCase {
     func testSearchWithoutHitsSaysNoResults() {
         launch()
         openMessages()
-        let field = app.searchFields.firstMatch
+        let field = element("messages.search")
         if !field.exists { app.swipeDown() }
         tap(field)
         field.typeText("zzqqxx")
@@ -109,14 +108,14 @@ final class MessagesUITests: TetherUITestCase {
     func testUnreadFilterShowsOnlyUnreadConversations() {
         launch()
         openMessages()
-        tap(element("messages.edit"))
+        tap(element("messages.filter"))
         tap(button("Unread"))
         wait(app.navigationBars["Unread"], "the title does not say Unread")
         wait(conversation(2))
         XCTAssertTrue(conversation(3).exists)
         XCTAssertTrue(conversation(4).exists)
         XCTAssertFalse(conversation(1).exists, "a read conversation is shown under Unread")
-        tap(element("messages.edit"))
+        tap(element("messages.filter"))
         tap(button("All Messages"))
         wait(conversation(1), "All Messages did not bring the read conversations back")
     }
@@ -126,28 +125,21 @@ final class MessagesUITests: TetherUITestCase {
         openMessages()
         tap(element("messages.edit"))
         tap(button("Read All"))
-        tap(element("messages.edit"))
+        tap(element("messages.readAllConfirm"))
+        tap(element("messages.filter"))
         tap(button("Unread"))
         wait(text("No Unread Messages"), "Read All left unread conversations")
     }
 
-    /// The unread row at the top of the list: Read All in plain sight, asked first, then nothing is unread and the row goes.
-    func testUnreadRowReadAllAsksThenMarksEverythingRead() {
+    func testReadAllCanBeCancelled() {
         launch()
         openMessages()
-        // By its text: on iOS 26 the identifier also matched a row's "Mark Unread" action.
-        let unreadRow = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "^[0-9]+ unread$")).firstMatch
-        wait(unreadRow, "no unread row while conversations are unread")
-        tap(button("messages.readAllRow"))
-        // Dismissed (Cancel, or a tap outside on iOS 26+): everything stays unread.
-        dismissDialog(element("messages.readAllConfirm"))
-        XCTAssertTrue(unreadRow.exists, "Cancel marked them read")
-        tap(button("messages.readAllRow"))
-        tap(wait(element("messages.readAllConfirm"), "Read All did not ask"))
-        waitGone(unreadRow, "the unread row stayed after Read All")
         tap(element("messages.edit"))
+        tap(button("Read All"))
+        dismissDialog(element("messages.readAllConfirm"))
+        tap(element("messages.filter"))
         tap(button("Unread"))
-        wait(text("No Unread Messages"), "Read All left unread conversations")
+        wait(conversation(2))
     }
 
     /// A long conversation opens at its newest message, not on a blank screen past the end (owner, 2026-12-01).

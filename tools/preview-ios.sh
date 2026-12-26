@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Run from ios/ after XcodeGen. Select a current simulator, preferring the base iPhone 17.
+set -euo pipefail
+device=$(xcrun simctl list devices available -j | python3 -c '
+import json, sys
+choices = [(name.split("iOS-")[-1], d) for name, devices in json.load(sys.stdin)["devices"].items()
+           for d in devices if "iOS-" in name and d["name"].startswith("iPhone")]
+print(max(choices, key=lambda x: (list(map(int, x[0].split("-"))), x[1]["name"] == "iPhone 17", x[1]["name"]))[1]["udid"])')
+xcrun simctl bootstatus "$device" -b
+xcrun simctl ui "$device" appearance dark
+args=(-project Tether.xcodeproj -scheme Tether -configuration Debug -destination "id=$device" -derivedDataPath preview-build -skipMacroValidation CODE_SIGNING_ALLOWED=NO -quiet)
+xcodebuild "${args[@]}" build
+app=preview-build/Build/Products/Debug-iphonesimulator/Tether.app
+bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+xcrun simctl install "$device" "$app"
+mkdir -p preview
+capture() {
+  local name=$1
+  shift
+  xcrun simctl launch --terminate-running-process "$device" "$bundle" -TetherDemo -TetherDemoQuiet -TetherDemoLinked "$@"
+  sleep 6
+  xcrun simctl io "$device" screenshot "preview/$name.png"
+}
+capture messages -TetherDemoMessages
+capture chat -TetherDemoThread
+capture call -TetherDemoCall -TetherDemoDialing
+capture persian -TetherDemoThread -AppleLanguages '(fa)' -AppleLocale fa_IR
+xcrun simctl terminate "$device" "$bundle" || true
+xcodebuild "${args[@]}" -parallel-testing-enabled NO -only-testing:TetherTests/AppModelReceivedTests/testPersonalStatusRefresh -only-testing:TetherTests/AppModelReceivedTests/testPersonalEmojiRendering test

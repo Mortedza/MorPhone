@@ -74,8 +74,19 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
         } else if let photo, let attachment = Self.photoAttachment(photo, key: "sms-\(m.id)") {
             content.attachments = [attachment]
         }
-        center.add(UNNotificationRequest(identifier: "sms-\(m.id)", content: final, trigger: nil)) { error in
-            if let error { AppEvents.shared.add("SMS notification failed: \((error as NSError).code)") }
+        let id = "sms-\(m.id)"
+        // Keep a plain copy for one retry if iOS rejects the enriched notification.
+        let fallback = content.mutableCopy() as! UNMutableNotificationContent
+        fallback.attachments = []
+        let plainRequest = UNNotificationRequest(identifier: id, content: fallback, trigger: nil)
+        let enriched = final !== content || !content.attachments.isEmpty
+        center.add(UNNotificationRequest(identifier: id, content: final, trigger: nil)) { error in
+            guard let error else { return }
+            AppEvents.shared.add("SMS notification failed: \((error as NSError).code)")
+            guard enriched else { return }
+            UNUserNotificationCenter.current().add(plainRequest) { retryError in
+                if let retryError { AppEvents.shared.add("SMS fallback failed: \((retryError as NSError).code)") }
+            }
         }
     }
 

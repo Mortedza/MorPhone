@@ -208,6 +208,7 @@ struct MessagesView: View {
                             Image(systemName: unreadOnly ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
                         }
                         .accessibilityLabel(Text("Filter"))
+                        .accessibilityIdentifier("messages.filter")
                     }
                 }
                 ToolbarItemGroup(placement: .bottomBar) {
@@ -578,31 +579,31 @@ struct ThreadView: View {
             Button { dismiss() } label: {
                 Image(systemName: "chevron.backward").font(.title3.weight(.semibold))
                     .frame(width: 44, height: 44).messageGlass()
-            }.accessibilityLabel(Text("Back"))
+            }.accessibilityLabel(Text("Back")).accessibilityIdentifier("thread.back")
             Spacer(minLength: 0)
-                    Menu {
-                        let muted = model.isMuted(thread)
-                        Color.clear.frame(width: 0, height: 0).onAppear { focused = false }
-                        Button { model.setMuted(thread, !muted) } label: {
-                            Label(muted ? "Show Alerts" : "Hide Alerts", systemImage: muted ? "bell" : "bell.slash")
-                        }
-                        if model.isBlocked(address) {
-                            Button { model.setBlocked(address, false) } label: { Label("Unblock this Caller", systemImage: "hand.raised.slash") }
-                        } else {
-                            Button(role: .destructive) { confirmBlock = true } label: { Label("Block this Caller", systemImage: "hand.raised") }
-                        }
-                        Button(role: .destructive) { confirmDelete = true } label: { Label("Delete Conversation", systemImage: "trash") }
-                    } label: {
-                        VStack(spacing: -3) {
-                            Avatar(name: name, photo: model.photo(for: address), size: 60)
-                            HStack(spacing: 4) {
-                                Text(name).font(.subheadline.weight(.semibold)).lineLimit(1)
-                                Image(systemName: "chevron.forward").font(.caption2.bold()).foregroundStyle(.secondary)
-                            }.padding(.horizontal, 12).frame(height: 32).messageGlass()
-                        }.accessibilityIdentifier("thread.title")
-                    }
-                    .disabled(!model.linkState.isConnected || address.isEmpty)
-                    .accessibilityIdentifier("thread.menu")
+            Menu {
+                let muted = model.isMuted(thread)
+                Color.clear.frame(width: 0, height: 0).onAppear { focused = false }
+                Button { model.setMuted(thread, !muted) } label: {
+                    Label(muted ? "Show Alerts" : "Hide Alerts", systemImage: muted ? "bell" : "bell.slash")
+                }
+                if model.isBlocked(address) {
+                    Button { model.setBlocked(address, false) } label: { Label("Unblock this Caller", systemImage: "hand.raised.slash") }
+                } else {
+                    Button(role: .destructive) { confirmBlock = true } label: { Label("Block this Caller", systemImage: "hand.raised") }
+                }
+                Button(role: .destructive) { confirmDelete = true } label: { Label("Delete Conversation", systemImage: "trash") }
+            } label: {
+                VStack(spacing: -3) {
+                    Avatar(name: name, photo: model.photo(for: address), size: 60)
+                    HStack(spacing: 4) {
+                        Text(name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                        Image(systemName: "chevron.forward").font(.caption2.bold()).foregroundStyle(.secondary)
+                    }.padding(.horizontal, 12).frame(height: 32).messageGlass()
+                }.accessibilityIdentifier("thread.title")
+            }
+            .disabled(!model.linkState.isConnected || address.isEmpty)
+            .accessibilityIdentifier("thread.menu")
             Spacer(minLength: 0)
             Button { model.call(address, rememberedFor: address) } label: {
                 Image(systemName: "phone").font(.title3)

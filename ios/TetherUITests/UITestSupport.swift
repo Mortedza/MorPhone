@@ -97,6 +97,7 @@ class TetherUITestCase: XCTestCase {
 
     /// The Back button of the current navigation bar (its title is the previous screen's, so not stable).
     func goBack(file: StaticString = #filePath, line: UInt = #line) {
+        if element("thread.back").exists { tap(element("thread.back"), file: file, line: line); return }
         tap(app.navigationBars.buttons.element(boundBy: 0), file: file, line: line)
     }
 

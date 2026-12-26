@@ -11,6 +11,33 @@ final class AppModelReceivedTests: XCTestCase {
         await MainActor.run { AppModel.shared.resetForTests() }
     }
 
+    func testPersonalStatusRefresh() throws {
+        m.linkChanged(.connected(transport: "l2cap"))
+        feed(m, wire(MsgType.status, status()))
+        let received = try XCTUnwrap(m.lastPhoneUpdate)
+        var requests = 0
+        m.sentForTests = { type, body, _, _ in
+            if type == MsgType.audioSet {
+                XCTAssertTrue(body is Empty)
+                requests += 1
+            }
+        }
+        m.refreshPhoneIfNeeded(now: received.addingTimeInterval(359))
+        XCTAssertEqual(requests, 0)
+        m.refreshPhoneIfNeeded(now: received.addingTimeInterval(360))
+        m.refreshPhoneIfNeeded(now: received.addingTimeInterval(375))
+        XCTAssertEqual(requests, 1)
+        m.linkChanged(.searching)
+        m.refreshPhoneIfNeeded(now: received.addingTimeInterval(480))
+        XCTAssertEqual(requests, 1)
+        XCTAssertNil(m.liveStatus)
+    }
+
+    func testPersonalEmojiRendering() {
+        for text in ["🤣🤣", "😂", "👩‍💻", "❤️", "🇮🇷"] { XCTAssertTrue(Bubble.emojiOnly(text)) }
+        for text in ["", "123", "سلام 😂", "😂😂😂😂"] { XCTAssertFalse(Bubble.emojiOnly(text)) }
+    }
+
     // MARK: SMS
 
     /// A sync page builds conversations, newest first, with unread counts; the last page records the sync point.

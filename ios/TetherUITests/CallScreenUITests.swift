@@ -8,7 +8,7 @@ final class CallScreenUITests: TetherUITestCase {
         launch(["-TetherDemoCall"])
         wait(element("incall.end"), "the call screen did not open")
         wait(text("Sara Ahmadi"))
-        for id in ["incall.speaker", "incall.hold", "incall.mute", "incall.keypad", "incall.contacts", "incall.hide"] {
+        for id in ["incall.speaker", "incall.hold", "incall.mute", "incall.keypad", "incall.more"] {
             XCTAssertTrue(wait(element(id)).exists, "\(id) missing")
         }
         XCTAssertTrue(element("incall.hold").isEnabled, "Hold is off during an active call")
@@ -27,7 +27,7 @@ final class CallScreenUITests: TetherUITestCase {
     func testDialingCallHoldIsOff() {
         launch(["-TetherDemoCall", "-TetherDemoDialing"])
         wait(element("incall.end"))
-        XCTAssertEqual(element("incall.status").label, "calling…")
+        XCTAssertEqual(element("incall.status").label, "Calling mobile…")
         XCTAssertFalse(element("incall.hold").isEnabled, "Hold is on before the call is answered")
         XCTAssertTrue(element("incall.mute").isEnabled)
     }
@@ -43,6 +43,7 @@ final class CallScreenUITests: TetherUITestCase {
 
     func testHideCallScreenThenReturnToCall() {
         launch(["-TetherDemoCall"])
+        tap(element("incall.more"))
         tap(element("incall.hide"))
         waitGone(element("incall.end"))
         tap(element("call.return"))
@@ -51,6 +52,7 @@ final class CallScreenUITests: TetherUITestCase {
 
     func testContactsButtonOpensContacts() {
         launch(["-TetherDemoCall"])
+        tap(element("incall.more"))
         tap(element("incall.contacts"))
         wait(element("contacts.list"), "Contacts on the call screen did not open the Contacts tab")
         wait(element("call.return"))

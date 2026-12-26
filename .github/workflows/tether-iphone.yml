@@ -35,3 +35,25 @@ jobs:
         run: |
           shasum -a 256 ios/Tether-Island.ipa
           gh release create "ipa-$GITHUB_RUN_ID" ios/Tether-Island.ipa --repo "$GITHUB_REPOSITORY" --draft --title "Tether Island $GITHUB_RUN_ID" --notes "Unsigned personal build" --target "$GITHUB_SHA"
+
+  preview:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Capture demo screens and test status refresh
+        working-directory: ios
+        run: |
+          set -eo pipefail
+          x=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
+          export DEVELOPER_DIR="$x/Contents/Developer"
+          brew install xcodegen
+          xcodegen generate --quiet
+          bash ../tools/preview-ios.sh
+      - name: Save simulator images to private draft
+        if: always() && hashFiles('ios/preview/*.png') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "preview-$GITHUB_RUN_ID" ios/preview/*.png --draft --title "Simulator $GITHUB_RUN_ID" --notes "Demo data only" --target "$GITHUB_SHA"

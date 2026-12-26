@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import Perception
 import TetherCore
 
@@ -442,6 +443,7 @@ final class AppModel {
         precondition(AppModel.runningTests)
         if linkState.isConnected { linkChanged(.searching) }
         linkState = .unpaired; hasLiveStatus = false; sentForTests = nil; pendingRead = [:]
+        lastPhoneUpdate = nil; lastStatusRequest = nil
         activeCalls = [:]; remoteCalls = []; extensionPort.inCall = false
         data = snapshot
         pendingIds = SyncIds(sms: [], calls: []); incomingContacts = []; contactsPageStart = true
@@ -1071,7 +1073,7 @@ final class AppModel {
         if notify {
             // Only texts that are still unread and recent: a reconnect must not replay old or already-read ones.
             let recent = Int64(Date().addingTimeInterval(-6 * 3600).timeIntervalSince1970 * 1000)
-            for m in fresh where m.incoming && !m.read && m.date > recent && !(appActive && openThread == m.thread) && !isMuted(m.thread) && !isBlocked(m.addr) {
+            for m in fresh where m.incoming && !m.read && m.date > recent && !(appActive && UIApplication.shared.applicationState == .active && openThread == m.thread) && !isMuted(m.thread) && !isBlocked(m.addr) {
                 Notifications.shared.showSms(m, from: displayName(m.addr), photo: photo(for: m.addr), sim: simName(m.sub))
             }
             Notifications.shared.updateBadge(unreadTotal + missedCount)
