@@ -7,7 +7,7 @@
 ## دانلود
 
 - [MorPhone برای iPhone (IPA)](https://github.com/PeexellZ/MorPhone/releases/download/v1.3.8-morphone.1/MorPhone.ipa)
-- [MorPhone برای POCO (APK)](https://github.com/PeexellZ/MorPhone/releases/download/v1.3.8-morphone.1/MorPhone-POCO.apk)
+- [MorPhone برای POCO (APK)](https://github.com/PeexellZ/MorPhone/releases/download/v1.3.8-morphone.1/MorPhone.apk)
 - [نسخه‌ها و تغییرات](https://github.com/PeexellZ/MorPhone/releases)
 
 ## نصب
