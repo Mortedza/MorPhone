@@ -13,7 +13,6 @@ import app.tether.helper.LocalMutes
 import app.tether.helper.MicPath
 import app.tether.link.Hub
 import app.tether.telecom.CallRegistry
-import app.tether.update.UpdateUi
 
 /** Settings: bridged calls, the phone's call screen, updates and language. */
 class SettingsActivity : Screen() {
@@ -30,16 +29,9 @@ class SettingsActivity : Screen() {
                 app.prefs.edit().putBoolean(Hub.PREF_CALL_SCREEN, on).apply()
             })
 
-        // Updates from GitHub Releases (#19): only when asked, or once a day if turned on.
+        // Personal builds use a different application ID and signing key.
         val up = card()
-        header(up, getString(R.string.ui_updates))
-        row(up, R.drawable.ic_ui_download, Tone.NEUTRAL, getString(R.string.ui_version, versionName()), UpdateUi.status(this, updater))
-        UpdateUi.button(this, updater)?.let { t ->
-            up.addView(chip(t) { UpdateUi.onTap(this, updater, CallRegistry.active().isNotEmpty()) },
-                LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4); bottomMargin = dp(8) })
-        }
-        row(up, null, Tone.NEUTRAL, getString(R.string.ui_daily_check),
-            end = toggle(updater.daily, getString(R.string.ui_daily_check)) { on -> updater.daily = on })
+        row(up, R.drawable.ic_ui_download, Tone.NEUTRAL, getString(R.string.ui_version, versionName()), getString(R.string.app_name))
 
         val lang = card()
         header(lang, getString(R.string.ui_language))

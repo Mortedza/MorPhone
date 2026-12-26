@@ -1,15 +1,40 @@
-name: Attach official Android host
+name: Build Tether POCO
 on: workflow_dispatch
 permissions:
   contents: write
 jobs:
-  attach:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
-      - name: Verify and attach Android host
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build personal host
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleRelease
+      - name: Sign and verify POCO package
+        env:
+          POCO_PASS: ${{ secrets.POCO_PASS }}
+          POCO_P12: ${{ secrets.POCO_P12 }}
+        run: |
+          set -euo pipefail
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          umask 077
+          key="$RUNNER_TEMP/poco.p12"
+          trap 'rm -f "$key"' EXIT
+          printf %s "$POCO_P12" | base64 -d > "$key"
+          "$tools/apksigner" sign --ks "$key" --ks-type PKCS12 --ks-pass env:POCO_PASS --ks-key-alias poco --out Tether-POCO.apk android/app/build/outputs/apk/release/app-release.apk
+          "$tools/apksigner" verify --verbose --print-certs Tether-POCO.apk
+          "$tools/aapt" dump badging Tether-POCO.apk > package.txt
+          grep -F "package: name='app.tether.android.poco'" package.txt
+      - name: Save private draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v1.3.8 --repo amirwmr/tether --pattern Tether-A54-1.3.8.apk
-          echo "ee515ede0d0bb156179929ea8ad11c8b87deb196ef4b6ff2fd6f7c1960f875a0  Tether-A54-1.3.8.apk" | sha256sum -c -
-          gh release upload ipa-51943611499 Tether-A54-1.3.8.apk --repo "$GITHUB_REPOSITORY"
+          sha256sum Tether-POCO.apk
+          gh release create "poco-$GITHUB_RUN_ID" Tether-POCO.apk --draft --title "Tether POCO $GITHUB_RUN_ID" --notes "Personal Android host" --target "$GITHUB_SHA"

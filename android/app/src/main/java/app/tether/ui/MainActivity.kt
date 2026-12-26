@@ -47,7 +47,6 @@ class MainActivity : Screen() {
 
     override fun onResume() {
         super.onResume()
-        updater.maybeCheckDaily()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

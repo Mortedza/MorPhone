@@ -194,9 +194,9 @@ class Hub(private val app: TetherApp) : ConnectionListener {
                 if (key != lastUnread) { lastUnread = key; broadcast(unreadMessage(ids)) }
             }, 2, TimeUnit.SECONDS)
         }
-        // Signal / network type changes reach the iPhone within ~2 s (several changes at once send one status).
-        app.sims.watch { if (radioPushPending.compareAndSet(false, true)) work.schedule({ radioPushPending.set(false); runCatching { pushStatus() } }, 2, TimeUnit.SECONDS) }
-        work.scheduleWithFixedDelay({ runCatching { pushStatus(); watchdog() }.onFailure { Log.e(TAG, "watchdog", it) } }, 60, 60, TimeUnit.SECONDS)
+        // Signal / network type changes reach the iPhone within ~350 ms (several changes at once send one status).
+        app.sims.watch { if (radioPushPending.compareAndSet(false, true)) work.schedule({ radioPushPending.set(false); runCatching { pushStatus() } }, 350, TimeUnit.MILLISECONDS) }
+        work.scheduleWithFixedDelay({ runCatching { pushStatus(confirm = true); watchdog() }.onFailure { Log.e(TAG, "watchdog", it) } }, 60, 60, TimeUnit.SECONDS)
         work.scheduleWithFixedDelay({ runCatching { stallCheck() } }, 5, 5, TimeUnit.SECONDS)
         work.scheduleWithFixedDelay({ runCatching { lePulse() } }, LinkPolicy.PULSE_EVERY_S, LinkPolicy.PULSE_EVERY_S, TimeUnit.SECONDS)
         pulseBurst()   // a restart drops the iPhone's session like an app close does
@@ -827,18 +827,23 @@ class Hub(private val app: TetherApp) : ConnectionListener {
 
     /** Status plus the list of connected clients (each client sees which one is itself). */
     /** Synchronized: callers on other threads (battery, data SIM) must not send a stale status after a newer one. */
-    @Synchronized fun pushStatus() {
+    private var lastConfirmation = 0L
+
+    @Synchronized fun pushStatus(confirm: Boolean = false) {
         val live = targets()
         if (live.isEmpty()) return
+        val now = SystemClock.elapsedRealtime()
+        val heartbeat = confirm && now - lastConfirmation >= TimeUnit.MINUTES.toMillis(5)
+        if (heartbeat) lastConfirmation = now
         val base = statusJson().toString()
         for (c in live) {
             val clients = JSONArray(live.map { o -> JSONObject().put("name", o.name).put("kind", o.kind)
                 .put("self", o === c).put("audio", o === audio.target) })
             val body = JSONObject(base).put("clients", clients)
             extensions.statusFor(ext(c))?.let { body.put(Ext.STATUS, it) }
-            // Only when something changed: every status wakes the iPhone app and makes it save.
+            // Confirm unchanged readings periodically without waking iOS on every tick.
             val key = body.toString()
-            if (lastStatusSent[c] == key) continue
+            if (!heartbeat && lastStatusSent[c] == key) continue
             lastStatusSent[c] = key
             c.send(Message(T.STATUS, body))
         }

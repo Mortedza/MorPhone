@@ -25,11 +25,11 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.tether.android"
+        applicationId = "app.tether.android.poco"
         minSdk = 26
         targetSdk = 36
-        versionCode = tetherVersionCode
-        versionName = tetherVersion
+        versionCode = tetherVersionCode + 4
+        versionName = "$tetherVersion-poco.4"
     }
 
     signingConfigs {
