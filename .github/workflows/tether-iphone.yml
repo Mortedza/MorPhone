@@ -17,10 +17,10 @@ jobs:
           git apply --unidiff-zero - <<'TETHER_PATCH'
           diff --git a/ios/Island/Island.swift b/ios/Island/Island.swift
           new file mode 100644
-          index 0000000..e9381a3
+          index 0000000..f88ddae
           --- /dev/null
           +++ b/ios/Island/Island.swift
-          @@ -0,0 +1,134 @@
+          @@ -0,0 +1,132 @@
           +import ActivityKit
           +import SwiftUI
           +import WidgetKit
@@ -77,12 +77,12 @@ jobs:
           +    let context: ActivityViewContext<PhoneStatus>
           +    var body: some View {
           +        if context.isStale {
-          +            Image(systemName: "clock.fill").foregroundStyle(.orange).accessibilityLabel(Text("Status outdated"))
+          +            Image(systemName: "clock.fill").foregroundStyle(.white).accessibilityLabel(Text("Status outdated"))
           +        } else if context.state.connected {
-          +            Image(systemName: "link").foregroundStyle(.green).accessibilityLabel(Text("Connected"))
+          +            Image(systemName: "link").foregroundStyle(.white).accessibilityLabel(Text("Connected"))
           +        } else {
           +            Image(systemName: "antenna.radiowaves.left.and.right.slash")
-          +                .foregroundStyle(.red).accessibilityLabel(Text("Disconnected"))
+          +                .foregroundStyle(.white).accessibilityLabel(Text("Disconnected"))
           +        }
           +    }
           +}
@@ -106,13 +106,11 @@ jobs:
           +private struct Bars: View {
           +    let level: Int
           +    var body: some View {
-          +        HStack(alignment: .bottom, spacing: 1.5) {
-          +            ForEach(0..<4, id: \.self) { i in
-          +                RoundedRectangle(cornerRadius: 1)
-          +                    .fill(i < level ? Color.mint : Color.white.opacity(0.3))
-          +                    .frame(width: 3, height: CGFloat(4 + i * 3))
-          +            }
-          +        }.accessibilityLabel(Text("\(level)/4"))
+          +        Image(systemName: "cellularbars", variableValue: Double(min(max(level, 0), 4)) / 4.0)
+          +            .symbolRenderingMode(.hierarchical)
+          +            .foregroundStyle(.white)
+          +            .font(.system(size: 12, weight: .semibold))
+          +            .accessibilityLabel(Text("\(level)/4"))
           +    }
           +}
           +
@@ -125,7 +123,7 @@ jobs:
           +                Text("\(battery)%").monospacedDigit()
           +            }
           +            .font(.caption.weight(.semibold))
-          +            .foregroundStyle(battery <= 15 ? Color.red : Color.mint)
+          +            .foregroundStyle(battery <= 15 ? Color.red : Color.white)
           +            .lineLimit(1).minimumScaleFactor(0.75)
           +        } else {
           +            Image(systemName: "iphone").foregroundStyle(.secondary)
