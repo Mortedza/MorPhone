@@ -36,33 +36,18 @@
 
 ## ادامهٔ توسعه با Codex روی ویندوز
 
-**این مخزن حاوی دستور ساخت و تغییرات iOS است.** کد کامل هنگام ساخت از کامیت ثابت `e0a79c1d222fd45b3e3e0d306cc7b4b80487f3e6` پروژهٔ اصلی دریافت می‌شود. تمام تغییرات ما بین دو نشانگر `TETHER_PATCH` در [فایل ساخت آیفون](.github/workflows/tether-iphone.yml) قرار دارد. اگر فقط مخزن اصلی را دانلود کنی، تغییرات ما را نمی‌بینی.
-
-### ۱. بازیابی سورس فعلی
-
-در PowerShell با Git و دسترسی به مخزن خصوصی، در یک پوشهٔ خالی اجرا کن. اگر Codex از قبل داخل مخزن خصوصی است، دو خط اول را رد کن. پوشهٔ سورس در کنار مخزن خصوصی ساخته می‌شود.
+سورس کامل همین نسخه روی شاخهٔ اصلی قرار دارد. برای شروع در PowerShell این دو دستور را اجرا کن و پوشهٔ مخزن را در Codex باز کن.
 
 ```powershell
 git clone https://github.com/PeexellZ/tether-iphone-build.git
 Set-Location tether-iphone-build
-git clone https://github.com/amirwmr/tether.git ../tether-src
-git -C ../tether-src switch -c personal/iphone e0a79c1d222fd45b3e3e0d306cc7b4b80487f3e6
-$file = '.github/workflows/tether-iphone.yml'
-$yaml = [IO.File]::ReadAllText((Resolve-Path $file)).Replace("`r`n", "`n")
-$pattern = "(?ms)^          git apply --unidiff-zero - <<'TETHER_PATCH'\n(.*?)^          TETHER_PATCH$"
-$match = [regex]::Match($yaml, $pattern)
-if (!$match.Success) { throw 'Patch block not found' }
-$patch = $match.Groups[1].Value -replace '(?m)^          ', ''
-[IO.File]::WriteAllText((Join-Path $PWD 'tether.patch'), $patch, [Text.UTF8Encoding]::new($false))
-git -C ../tether-src apply --check --unidiff-zero ../tether-iphone-build/tether.patch
-if ($LASTEXITCODE) { throw 'Patch check failed' }
-git -C ../tether-src apply --unidiff-zero ../tether-iphone-build/tether.patch
-git -C ../tether-src status --short
 ```
 
-اگر نام پوشهٔ مخزن خصوصی فرق دارد، مسیر فایل patch را متناسب با آن اصلاح کن. فایل موقت `tether.patch` را به مخزن اضافه نکن. تغییرات را در `../tether-src` انجام بده.
+اگر مخزن را از قبل داری، ابتدا `git status` را بررسی کن و روی شاخهٔ main با `git pull --ff-only` آن را به‌روز کن. نیازی به دریافت مخزن دیگری یا اعمال پچ نیست.
 
-### ۲. کجا را ویرایش کنیم؟
+پایهٔ پروژه [نسخهٔ ۱.۳.۸ تتر](https://github.com/amirwmr/tether/tree/e0a79c1d222fd45b3e3e0d306cc7b4b80487f3e6) است. [راهنمای اصلی](README.upstream.md)، [راهنمای ساخت](docs/BUILD.md) و [تست‌ها](docs/TESTING.md) را هم ببین. گردش‌های کاری پروژهٔ بالادستی در [پوشهٔ مرجع](docs/upstream-workflows) نگهداری می‌شوند.
+
+### کجا را ویرایش کنیم؟
 
 | مسیر در سورس اصلی | کاربرد |
 | --- | --- |
@@ -75,35 +60,11 @@ git -C ../tether-src status --short
 | `ios/Tether/App/TetherApp.swift` و `ios/Tether/Model/AppModel.swift` | چرخهٔ برنامه، اتصال پس‌زمینه و انتقال وضعیت پوکو |
 | `ios/project.yml` و `ios/Tether/Resources/Info.plist` | تعریف و جاسازی افزونه و فعال‌سازی Live Activities |
 
-### ۳. ذخیرهٔ تغییرات برای ساخت بعدی
+### ساخت IPA بدون مک شخصی
 
-از ریشهٔ مخزن خصوصی، در همان نشست PowerShell اجرا کن. این روش اختلاف **کامل** با نسخهٔ پایه را ثبت می‌کند. قبل از اجرا فایل‌های جدید را بازبینی کن. تنظیمات شخصی، کلیدها و فایل امضا را وارد patch نکن.
-
-```powershell
-$base = 'e0a79c1d222fd45b3e3e0d306cc7b4b80487f3e6'
-git -C ../tether-src add -N -- ios
-git -C ../tether-src diff --check $base -- ios
-if ($LASTEXITCODE) { throw 'Check changes first' }
-git -C ../tether-src diff --stat $base -- ios
-$out = Join-Path $PWD 'tether.patch'
-git -C ../tether-src diff --no-color --no-ext-diff -U0 "--output=$out" $base -- ios
-if ($LASTEXITCODE) { throw 'Diff failed' }
-$diff = [IO.File]::ReadAllText($out).Replace("`r`n", "`n")
-if (!$diff.StartsWith('diff --git') -or $diff.Contains('Binary files ')) { throw 'Review patch' }
-$block = $match.Groups[1]
-$body = ($diff.TrimEnd([char]10) -replace '(?m)^', '          ') + "`n"
-$new = $yaml.Substring(0,$block.Index) + $body + $yaml.Substring($block.Index + $block.Length)
-[IO.File]::WriteAllText((Resolve-Path $file).Path, $new, [Text.UTF8Encoding]::new($false))
-git diff -- .github/workflows/tether-iphone.yml
-```
-
-این دستور فقط تغییرات متنی زیر `ios/` را ثبت می‌کند. برای تغییرات باینری یا اندروید باید روش ساخت را هم تغییر بدهی. نسخهٔ پایه در workflow و دستورهای بالا باید همیشه یکسان باشد. تغییرها را به همین مخزن خصوصی بفرست. ریموت سورس اصلی متعلق به پروژهٔ بالادستی است.
-
-### ۴. ساخت IPA بدون مک شخصی
-
-1. بعد از بازبینی، فایل workflow را در مخزن خصوصی commit و push کن. برای تغییر workflow حساب باید مجوز مناسب داشته باشد.
+1. کد را مستقیماً در همین مخزن ویرایش کن. تغییرات لازم را در شاخهٔ کاری commit و push کن. فایل‌های امضا، اطلاعات حساب و تنظیمات شخصی را وارد Git نکن.
 2. در [Actions مربوط به آیفون](https://github.com/PeexellZ/tether-iphone-build/actions/workflows/tether-iphone.yml) روی Run workflow بزن و شاخهٔ موردنظر را انتخاب کن. ساخت با push خودکار شروع نمی‌شود.
-3. مک ابری سورس را می‌گیرد، patch را اعمال می‌کند و با XcodeGen و Xcode خروجی بدون امضا می‌سازد. فایل در [Releases](https://github.com/PeexellZ/tether-iphone-build/releases) به شکل پیش‌نویس ذخیره می‌شود. این روش به سهمیهٔ ذخیرهٔ Actions Artifacts وابسته نیست.
+3. مک ابری سورس همان شاخه را می‌گیرد و با XcodeGen و Xcode خروجی بدون امضا می‌سازد. فایل در [Releases](https://github.com/PeexellZ/tether-iphone-build/releases) به شکل پیش‌نویس ذخیره می‌شود. این روش به سهمیهٔ ذخیرهٔ Actions Artifacts وابسته نیست.
 4. وجود افزونهٔ `Payload/*.app/PlugIns/TetherIsland.appex` و کلید `NSSupportsLiveActivities` را بررسی کن. پس از آزمایش، نسخه را با تگ جدید منتشر کن. برای تغییرات صرفاً iOS به اجرای workflow قدیمی اندروید نیازی نیست.
 
 ## اولویت‌های تست بعدی
@@ -116,5 +77,4 @@ git diff -- .github/workflows/tether-iphone.yml
 
 ## پیام شروع برای Codex سیستم خانه
 
-> README را بخوان. از workflow فعلی سورس شخصی‌سازی‌شده را در پوشهٔ مجاور بازیابی کن. اگر پوشه از قبل وجود دارد اول تغییرات محلی را بررسی کن. روی نسخهٔ فعلی کار کن و موقع ذخیره، patch کامل نسبت به کامیت پایه را در مخزن خصوصی به‌روز کن. گوشی‌ها POCO M7 و iPhone 17 هستند. برای ساخت از GitHub Actions و برای نصب از MyUD استفاده می‌کنم.
-
+> README را بخوان و وضعیت گیت را بررسی کن. همین مخزن سورس کامل نسخهٔ شخصی ماست. توسعه را از همین کد ادامه بده. گوشی‌ها POCO M7 و iPhone 17 هستند. برای ساخت آیفون از GitHub Actions و برای نصب از MyUD استفاده می‌کنم.
