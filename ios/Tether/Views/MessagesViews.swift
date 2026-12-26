@@ -190,7 +190,7 @@ struct MessagesView: View {
                                 .disabled(model.conversations.isEmpty)
                             Button { confirmReadAll = true } label: { Label("Read All", systemImage: "envelope.open") }
                                 .disabled(model.unreadTotal == 0)
-                        } label: { Text("Edit") }
+                        } label: { Text("Edit").foregroundStyle(Color.primary) }
                         .accessibilityIdentifier("messages.edit")
                     }
                 }
@@ -205,7 +205,7 @@ struct MessagesView: View {
                                 Label("Unread", systemImage: "message.badge").tag(true)
                             }
                         } label: {
-                            Image(systemName: unreadOnly ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
+                            Image(systemName: unreadOnly ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease").foregroundStyle(Color.primary)
                         }
                         .accessibilityLabel(Text("Filter"))
                         .accessibilityIdentifier("messages.filter")
@@ -1105,7 +1105,7 @@ struct ThreadComposer: View {
                         .foregroundStyle(.white, canSend ? Color.green : Color(.systemGray3))
                 }
                 .disabled(!canSend)
-                .padding(.trailing, 5).padding(.bottom, 4)
+                .padding(.trailing, 6).padding(.bottom, 7)
                 .accessibilityLabel(Text("Send"))
                 .accessibilityIdentifier("thread.send")
             }

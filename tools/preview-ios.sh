@@ -22,8 +22,16 @@ capture() {
   xcrun simctl io "$device" screenshot "preview/$name.png"
 }
 capture messages -TetherDemoMessages
-capture chat -TetherDemoThread
-capture call -TetherDemoCall -TetherDemoDialing
-capture persian -TetherDemoThread -AppleLanguages '(fa)' -AppleLocale fa_IR
+capture chat -TetherDemoThread -TetherDemoPreviewTexts
+capture call -TetherDemoCall -TetherDemoDialing -TetherDemoNoAnimations
+capture active -TetherDemoCall
+capture link -TetherDemoPhoneTools
+capture persian -TetherDemoThread -TetherDemoPreviewTexts -AppleLanguages '(fa)' -AppleLocale fa_IR
 xcrun simctl terminate "$device" "$bundle" || true
-xcodebuild "${args[@]}" -parallel-testing-enabled NO -only-testing:TetherTests/AppModelReceivedTests/testPersonalStatusRefresh -only-testing:TetherTests/AppModelReceivedTests/testPersonalEmojiRendering test
+xcodebuild "${args[@]}" -resultBundlePath Personal.xcresult -parallel-testing-enabled NO -only-testing:TetherTests/AppModelReceivedTests/testPersonalStatusRefresh -only-testing:TetherTests/AppModelReceivedTests/testPersonalEmojiRendering test
+
+xcrun xcresulttool get test-results summary --path Personal.xcresult | python3 -c '
+import json, sys
+summary = json.load(sys.stdin)
+print("Personal tests passed:", summary["passedTests"])
+assert summary["passedTests"] >= 2 and summary["failedTests"] == 0'

@@ -20,6 +20,10 @@ extension AppModel {
             (true, "Hey, are you still coming tonight?", 190), (false, "Yes! Leaving work around six.", 188),
             (false, "Want me to bring anything?", 187), (true, "Just yourself 😄", 60), (true, "We booked the table for 7:30", 59),
             (false, "Perfect, see you there", 2)]
+        if args.contains("-TetherDemoPreviewTexts") {
+            chat += [(true, "پس فردا می‌بینمت؟", 2), (false, "حتماً 😄", 2),
+                     (true, "عالیه", 1), (false, "🤣🤣", 1), (true, "تا بعد 👋", 1)]
+        }
         if args.contains("-TetherDemoReactions") {   // reaction texts as an iPhone and Tether send them
             chat += [(true, "Loved “Perfect, see you there”", 1), (false, "Reacted 🎉 to “Just yourself 😄”", 1)]
         }
@@ -143,13 +147,21 @@ extension AppModel {
             if let tone: CallEndTone = args.contains("-TetherDemoBusy") ? .busy : args.contains("-TetherDemoCallFailed") ? .congestion : nil {
                 callScreen?.state = "ended"; callScreen?.incoming = false; callScreen?.connectedAt = nil; callScreen?.endTone = tone
             }
-            showCallScreen = !args.contains("-TetherDemoBanner")
             if args.contains("-TetherDemoRoutes") {   // the audio menu with a headset and a car (no Bluetooth in the simulator)
                 callScreen?.routes = AudioRoutes.options(inputs: [
                     RoutePort(type: "BluetoothHFP", uid: "00:11:22:33:44:55-tsco", name: "Headset"),
                     RoutePort(type: "CarAudio", uid: "00:11:22:33:44:66-car", name: "Car")])
                 callScreen?.route = .bluetooth
                 callScreen?.selectedRoute = "00:11:22:33:44:55-tsco"
+            }
+            // Present after the window is ready, just like a call arriving while the app is open.
+            if !args.contains("-TetherDemoBanner") {
+                let demoCall = callScreen
+                callScreen = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    self.callScreen = demoCall
+                    self.showCallScreen = true
+                }
             }
         }
     }

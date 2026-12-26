@@ -50,6 +50,7 @@ struct RootView: View {
                     .tabItem { Label("Link", systemImage: "antenna.radiowaves.left.and.right") }
                     .tag(Router.Tab.link)
             }
+            .compactTabsOnScroll()
         }
         .overlay(alignment: .bottom) {
             if let err = model.lastError {
@@ -238,7 +239,7 @@ struct SimPicker: View {
                 .onAppear { hideKeyboard() }   // the menu must not open under / over the keyboard
             } label: {
                 if compact {
-                    Image(systemName: "plus").font(.title3)
+                    Image(systemName: "plus").font(.title3).foregroundStyle(Color.primary)
                         .frame(width: 42, height: 42)
                         .background(.regularMaterial, in: Circle())
                         .foregroundStyle(.primary)
@@ -288,5 +289,19 @@ extension View {
                 Button("Done") { hideKeyboard() }.fontWeight(.semibold)
             }
         }
+    }
+}
+
+private extension View {
+    @ViewBuilder func compactTabsOnScroll() -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *) {
+            tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
     }
 }
