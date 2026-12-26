@@ -181,7 +181,7 @@ class Hub(private val app: TetherApp) : ConnectionListener {
         if (app.prefs.getBoolean("airplane_by_tether", false)) bg { airplaneFailSafe(true) }
         // Call events go out from the Telecom callback itself, ahead of anything queued (ring latency).
         CallRegistry.addListener { info -> onCall(info) }
-        app.sms.observe { s -> if (forwardable(s)) targets(real = !TestGuards.isTestNumber(s.addr)).forEach { it.send(Message(T.SMS_NEW, JSONObject().put("item", s.json()))); if (!app.lists.isMuted(s.thread)) wake(it) } }
+        app.sms.observe { s -> forwardSms(s) }
         // Start from the newest row now, so the first call logged after a restart is pushed live too.
         bg { if (lastCallId < 0) lastCallId = app.callLog.since(0, 1).lastOrNull()?.id ?: 0 }
         app.callLog.observe { bg { pushRecentCalls() } }
@@ -589,7 +589,15 @@ class Hub(private val app: TetherApp) : ConnectionListener {
         broadcast(Message(T.CALLS_BATCH, JSONObject().put("items", JSONArray(news.map { it.json() })).put("more", false)))
     }
 
-    fun pollSms() = app.sms.poll { s -> if (forwardable(s)) broadcast(Message(T.SMS_NEW, JSONObject().put("item", s.json()))) }
+    fun pollSms() = app.sms.poll { s -> forwardSms(s) }
+
+    private fun forwardSms(s: app.tether.core.Sms) {
+        if (!forwardable(s)) return
+        targets(real = !TestGuards.isTestNumber(s.addr)).forEach { client ->
+            client.send(Message(T.SMS_NEW, JSONObject().put("item", s.json())))
+            if (s.box == 1 && !app.lists.isMuted(s.thread)) wake(client)
+        }
+    }
 
     /** A text from a blocked sender is not forwarded live (nor notified); it stays in the Android phone's history. */
     private fun forwardable(s: app.tether.core.Sms) = s.box != 1 || !app.lists.isBlocked(s.addr)

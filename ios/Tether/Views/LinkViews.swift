@@ -2,12 +2,16 @@ import AVFoundation
 import Perception
 import SwiftUI
 import TetherCore
+import UserNotifications
 
 struct LinkView: View {
     @Environment(\.appModel) private var model
     @State private var scanning = false
     @State private var confirmUnpair = false
     @State private var reporting = false
+    @State private var notificationsAllowed: Bool?
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     #if DEBUG
     @State private var demoActionRan = false
     #endif
@@ -42,7 +46,30 @@ struct LinkView: View {
                         }
                         .padding(.vertical, 6)
                         .accessibilityIdentifier("link.peer")
+                        if let updated = model.lastPhoneUpdate {
+                            LabeledContent("Last update") { Text(updated, style: .relative) }
+                                .accessibilityIdentifier("link.lastUpdate")
+                        } else {
+                            LabeledContent("Last update", value: String(localized: "No status received"))
+                        }
+                        if !model.linkState.isConnected, let failure = model.lastLinkFailure {
+                            Text(failure).font(.footnote).foregroundStyle(.secondary)
+                                .textSelection(.enabled).accessibilityIdentifier("link.failure")
+                        }
                         if #available(iOS 16.2, *) { LinkActivityControl() }
+                    }
+
+                    Section("Notifications") {
+                        HStack {
+                            Label("Message notifications", systemImage: notificationsAllowed == true ? "bell.badge" : "bell.slash")
+                            Spacer()
+                            Text(notificationsAllowed == nil ? String(localized: "Checking…") :
+                                 notificationsAllowed == true ? String(localized: "Allowed") : String(localized: "Not allowed"))
+                                .foregroundStyle(.secondary)
+                        }
+                        if notificationsAllowed == false, let url = URL(string: UIApplication.openSettingsURLString) {
+                            Button("Open notification settings") { openURL(url) }
+                        }
                     }
 
                     Section {
@@ -68,11 +95,6 @@ struct LinkView: View {
 
                 if let s = model.liveStatus {
                     Section("Phone") {
-                        if let updated = model.lastPhoneUpdate {
-                            LabeledContent("Last update") {
-                                Text(updated, style: .time)
-                            }
-                        }
                         LabeledContent("Battery", value: "\(s.battery)%" + (s.charging ? " ⚡︎" : ""))
                         ForEach(s.sims) { sim in
                             LabeledContent {
@@ -290,7 +312,8 @@ struct LinkView: View {
             }
             .navigationTitle("Link")
             .navigationDestination(isPresented: $reporting) { ProblemReportView() }
-            .onAppear { model.refreshNet() }
+            .onAppear { model.refreshNet(); refreshNotifications() }
+            .onChangeCompat(of: scenePhase) { phase in if phase == .active { refreshNotifications() } }
             .onChangeCompat(of: model.linkState.isConnected) { up in if up { model.refreshNet() } }
             // Full screen: nothing of the Link tab shows around or behind the camera.
             .fullScreenCover(isPresented: $scanning) {
@@ -304,6 +327,13 @@ struct LinkView: View {
                                 titleVisibility: .visible) {
                 Button("Unpair", role: .destructive) { model.unpair() }
             }
+        }
+    }
+
+    private func refreshNotifications() {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let allowed = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional || settings.authorizationStatus == .ephemeral
+            DispatchQueue.main.async { notificationsAllowed = allowed && settings.alertSetting != .disabled }
         }
     }
 

@@ -92,6 +92,7 @@ final class AppModel {
     private(set) var data: Snapshot
     var status: StatusBody? { data.lastStatus }
     private(set) var lastPhoneUpdate: Date?
+    private(set) var lastLinkFailure: String?
     private var lastStatusRequest: Date?
     private var hasLiveStatus = false
 
@@ -795,10 +796,10 @@ final class AppModel {
         if s.isConnected && !wasConnected {
             // Before the sync: it carries what the extensions speak.
             lastStatusRequest = nil
-            lastPhoneUpdate = nil
             extensionPort.isUp = true
             extensions.linkUp(extensionPort)
             lastError = nil
+            lastLinkFailure = nil
             requestSync()
             flushOutbox()
             // Paired and linked: ask for the microphone now, not when a call is answered from the lock screen.
@@ -825,6 +826,7 @@ final class AppModel {
 
     func linkFailed(_ reason: String) {
         AppEvents.shared.add("link failed: \(reason)")
+        lastLinkFailure = reason
         lastError = reason
     }
 

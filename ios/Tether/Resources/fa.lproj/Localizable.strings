@@ -402,3 +402,10 @@
 
 "%lld More Results" = "%lld نتیجهٔ دیگر";
 "Matching Contacts" = "مخاطبان مشابه";
+
+"No status received" = "هنوز وضعیتی دریافت نشده";
+"Message notifications" = "اعلان پیامک";
+"Checking…" = "در حال بررسی…";
+"Allowed" = "فعال";
+"Not allowed" = "غیرفعال";
+"Open notification settings" = "باز کردن تنظیمات اعلان";
