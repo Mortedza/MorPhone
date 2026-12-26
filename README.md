@@ -9,6 +9,7 @@
 [دانلود IPA بدون امضا](https://github.com/PeexellZ/tether-iphone-build/releases/tag/untagged-c659e9fb650777c8d5b2) · [دانلود APK امضاشده](https://github.com/PeexellZ/tether-iphone-build/releases/tag/untagged-fc85824e995ee20ac196) · [تصاویر شبیه‌ساز](https://github.com/PeexellZ/tether-iphone-build/releases/tag/untagged-fba269537c1040c7f1c5)
 
 برای نصب آیفون از MyUD با حفظ افزونهٔ Live Activity استفاده کن. نام برنامه در هر دو دستگاه MorPhone است. شناسهٔ بستهٔ پوکو و کلید امضا مثل نسخهٔ شخصی قبلی هستند. [نتایج آزمون](CHANGELOG.md) را ببین.
+
 ## نسخهٔ آزمایشی شخصی ۴
 
 شاخهٔ [dev/iphone-4](https://github.com/PeexellZ/tether-iphone-build/tree/dev/iphone-4) شامل تغییرات آیفون و پوکو است. فایل‌ها در [پیش‌نویس‌های خصوصی GitHub](https://github.com/PeexellZ/tether-iphone-build/releases) نگهداری می‌شوند. [شرح تغییرات و نتایج آزمون](CHANGELOG.md) را ببین. نصب و تماس روی دو گوشی واقعی هنوز بررسی نشده است.
