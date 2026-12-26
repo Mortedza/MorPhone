@@ -468,7 +468,7 @@ private struct SetupGuideSection: View {
             step(2, title: "Show the pairing code",
                  detail: "In MorPhone on Android, tap Pair iPhone. The QR code is available for five minutes.")
             step(3, title: "Scan with this device",
-                 detail: "Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in Cellular. You can also enter the code manually from the scanner.")
+                 detail: "Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in MorPhone. You can also enter the code manually from the scanner.")
         } header: {
             Text("Set up")
         } footer: {
@@ -675,7 +675,7 @@ struct ProblemReportView: View {
     private func build() async {
         let (text, created) = await ProblemReportBuilder.text(model: model)
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd-HHmm"
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Tether problem report \(f.string(from: created)).txt")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("MorPhone problem report \(f.string(from: created)).txt")
         try? text.write(to: url, atomically: true, encoding: .utf8)
         report = text
         file = url

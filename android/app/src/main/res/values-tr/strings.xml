@@ -20,7 +20,7 @@
     <string name="state_unpaired">Eşleştirilmedi</string>
     <string name="state_bt_off">Bluetooth kapalı</string>
     <string name="pair_iphone">iPhone\'u eşleştir</string>
-    <string name="pair_hint">iPhone\'da Kamera\'yı açın, bu koda tutun ve Cellular\'da Aç\'a dokunun (veya Cellular\'da: Bağlantı › Android telefonla eşleştir). iPhone sorduğunda Bluetooth\'a izin verin. Kod bir kez çalışır ve 5 dakikada geçersiz olur.</string>
+    <string name="pair_hint">iPhone\'da Kamera\'yı açın, bu koda tutun ve MorPhone\'da Aç\'a dokunun (veya MorPhone\'da: Bağlantı › Android telefonla eşleştir). iPhone sorduğunda Bluetooth\'a izin verin. Kod bir kez çalışır ve 5 dakikada geçersiz olur.</string>
     <string name="pair_expires">%1$d sn sonra geçersiz</string>
     <string name="unpair">Eşleştirmeyi kaldır</string>
     <string name="setup_intro">Bu adımları bir kez, yukarıdan aşağıya yapın. Her adım ne yapılacağını söyler; yeşile döndüğünde tamamdır.</string>
@@ -32,7 +32,7 @@
     <string name="help_pair_next">Sıradaki adım: iPhone\'u eşleştir\'e dokunun ve kodu iPhone ile tarayın.</string>
     <string name="pair_old_app">iPhone uygulaması 1.1 veya daha eski mi? Eski kodu göster</string>
     <string name="pair_new_code">Yeni kodu göster</string>
-    <string name="pair_hint_old">Cellular 1.1 için kod: Cellular\'da Bağlantı › Android telefonla eşleştir\'i açın ve orada tarayın (Kamera uygulaması bu kodu açamaz).</string>
+    <string name="pair_hint_old">MorPhone 1.1 için kod: MorPhone\'da Bağlantı › Android telefonla eşleştir\'i açın ve orada tarayın (Kamera uygulaması bu kodu açamaz).</string>
     <string name="step_permissions">İzinler</string>
     <string name="step_dialer">Varsayılan telefon uygulaması</string>
     <string name="step_battery">Sınırsız pil kullanımı</string>
@@ -275,9 +275,9 @@
     <string name="ui_audio_blocked_title">Bu telefon arama sesini engelliyor</string>
     <string name="ui_pair_title">Cihaz eşleştir</string>
     <string name="ui_pair_scan">iPhone\'un kamerasıyla tarayın</string>
-    <string name="ui_pair_scan_sub">Sonra Cellular\'da Aç\'a dokunun ve sorulduğunda Bluetooth\'a izin verin.</string>
+    <string name="ui_pair_scan_sub">Sonra MorPhone\'da Aç\'a dokunun ve sorulduğunda Bluetooth\'a izin verin.</string>
     <string name="ui_expires_in">%1$d:%2$02d sonra geçersiz</string>
-    <string name="ui_pair_old_app">Cellular 1.1 için kod</string>
+    <string name="ui_pair_old_app">MorPhone 1.1 için kod</string>
     <string name="ui_code_expired">Kodun süresi doldu</string>
     <string name="ui_code_expired_sub">Her kod bir kez ve 5 dakika boyunca çalışır.</string>
     <string name="ui_new_code">Yeni kod göster</string>

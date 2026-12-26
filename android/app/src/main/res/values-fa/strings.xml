@@ -22,7 +22,7 @@
     <string name="state_unpaired">جفت نشده</string>
     <string name="state_bt_off">بلوتوث خاموش</string>
     <string name="pair_iphone">جفت کردن آیفون</string>
-    <string name="pair_hint">روی آیفون دوربین را باز کنید، آن را به سمت این کد بگیرید و «باز کردن در Cellular» را بزنید (یا در Cellular: پیوند › جفت کردن با گوشی اندروید). وقتی آیفون پرسید بلوتوث را مجاز کنید. کد یک بار کار می‌کند و پس از ۵ دقیقه منقضی می‌شود.</string>
+    <string name="pair_hint">روی آیفون دوربین را باز کنید، آن را به سمت این کد بگیرید و «باز کردن در MorPhone» را بزنید (یا در MorPhone: پیوند › جفت کردن با گوشی اندروید). وقتی آیفون پرسید بلوتوث را مجاز کنید. کد یک بار کار می‌کند و پس از ۵ دقیقه منقضی می‌شود.</string>
     <string name="pair_expires">%1$d ثانیه تا انقضا</string>
     <string name="unpair">لغو جفت</string>
 
@@ -35,7 +35,7 @@
     <string name="help_pair_next">بعد: «جفت کردن آیفون» را در پایین بزنید و کد را با آیفون اسکن کنید.</string>
     <string name="pair_old_app">برنامهٔ آیفون نسخهٔ ۱.۱ یا قدیمی‌تر؟ کد قدیمی را نشان بده</string>
     <string name="pair_new_code">کد جدید را نشان بده</string>
-    <string name="pair_hint_old">کد برای Cellular ۱.۱: در Cellular به «پیوند» › «جفت کردن با گوشی اندروید» بروید و همان‌جا اسکن کنید (برنامهٔ دوربین این کد را باز نمی‌کند).</string>
+    <string name="pair_hint_old">کد برای MorPhone ۱.۱: در MorPhone به «پیوند» › «جفت کردن با گوشی اندروید» بروید و همان‌جا اسکن کنید (برنامهٔ دوربین این کد را باز نمی‌کند).</string>
     <string name="step_permissions">مجوزها</string>
     <string name="step_dialer">برنامه پیش‌فرض تلفن</string>
     <string name="step_battery">مصرف باتری بدون محدودیت</string>
@@ -284,9 +284,9 @@
     <string name="ui_audio_blocked_title">این گوشی جلوی صدای تماس را می‌گیرد</string>
     <string name="ui_pair_title">جفت کردن دستگاه</string>
     <string name="ui_pair_scan">با دوربین آیفون اسکن کنید</string>
-    <string name="ui_pair_scan_sub">بعد «باز کردن در Cellular» را بزنید و وقتی پرسید، به بلوتوث اجازه بدهید.</string>
+    <string name="ui_pair_scan_sub">بعد «باز کردن در MorPhone» را بزنید و وقتی پرسید، به بلوتوث اجازه بدهید.</string>
     <string name="ui_expires_in">%1$d:%2$02d تا انقضا</string>
-    <string name="ui_pair_old_app">کد برای Cellular نسخهٔ ۱.۱</string>
+    <string name="ui_pair_old_app">کد برای MorPhone نسخهٔ ۱.۱</string>
     <string name="ui_code_expired">کد منقضی شد</string>
     <string name="ui_code_expired_sub">هر کد یک بار و تا ۵ دقیقه کار می‌کند.</string>
     <string name="ui_new_code">نمایش کد جدید</string>

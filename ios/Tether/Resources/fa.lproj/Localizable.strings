@@ -232,7 +232,7 @@
 "Copy contacts to this iPhone" = "کپی مخاطبین به این آیفون";
 "%lld contacts from the Android phone in the MorPhone group" = "%lld مخاطب از گوشی اندرویدی در گروه MorPhone";
 "Could not copy contacts: %@" = "کپی مخاطبین نشد: %@";
-"Contacts access was refused: allow it in Settings › Cellular › Contacts." = "دسترسی به مخاطبین داده نشد: در Settings › Cellular › Contacts اجازه دهید.";
+"Contacts access was refused: allow it in Settings › MorPhone › Contacts." = "دسترسی به مخاطبین داده نشد: در Settings › MorPhone › Contacts اجازه دهید.";
 
 /* iOS 16 stand-ins */
 "No Results for “%@”" = "نتیجه‌ای برای «%@» نیست";
@@ -274,7 +274,7 @@
 "Show the pairing code" = "نمایش کد جفت‌سازی";
 "In MorPhone on Android, tap Pair iPhone. The QR code is available for five minutes." = "در MorPhoneِ گوشی اندرویدی، «جفت کردن آیفون» را بزنید. کد QR تا پنج دقیقه معتبر است.";
 "Scan with this device" = "اسکن با همین دستگاه";
-"Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in Cellular. You can also enter the code manually from the scanner." = "دو گوشی را نزدیک هم نگه دارید. کد را همین‌جا اسکن کنید، یا دوربین آیفون را روی آن بگیرید و Open in Cellular را بزنید. در صفحهٔ اسکن می‌توانید کد را دستی هم وارد کنید.";
+"Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in MorPhone. You can also enter the code manually from the scanner." = "دو گوشی را نزدیک هم نگه دارید. کد را همین‌جا اسکن کنید، یا دوربین آیفون را روی آن بگیرید و Open in MorPhone را بزنید. در صفحهٔ اسکن می‌توانید کد را دستی هم وارد کنید.";
 "Turn on Bluetooth in Settings on this device before pairing." = "پیش از جفت‌سازی، بلوتوث را در تنظیمات این دستگاه روشن کنید.";
 "Scan Pairing Code" = "اسکن کد جفت‌سازی";
 "Calls and texts stay on your devices and travel over an encrypted Bluetooth link." = "تماس‌ها و پیامک‌ها در دستگاه‌های شما می‌مانند و از طریق بلوتوث رمزنگاری‌شده منتقل می‌شوند.";

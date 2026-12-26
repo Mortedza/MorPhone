@@ -22,7 +22,7 @@
     <string name="state_unpaired">Not paired</string>
     <string name="state_bt_off">Bluetooth off</string>
     <string name="pair_iphone">Pair iPhone</string>
-    <string name="pair_hint">On the iPhone, open the Camera, point it at this code and tap Open in Cellular (or in Cellular: Link › Pair with Android phone). Allow Bluetooth when the iPhone asks. The code works once and expires in 5 minutes.</string>
+    <string name="pair_hint">On the iPhone, open the Camera, point it at this code and tap Open in MorPhone (or in MorPhone: Link › Pair with Android phone). Allow Bluetooth when the iPhone asks. The code works once and expires in 5 minutes.</string>
     <string name="pair_expires">Expires in %1$d s</string>
     <string name="unpair">Unpair</string>
 
@@ -35,7 +35,7 @@
     <string name="help_pair_next">Next: tap Pair iPhone below and scan the code with the iPhone.</string>
     <string name="pair_old_app">iPhone app 1.1 or older? Show the old code</string>
     <string name="pair_new_code">Show the new code</string>
-    <string name="pair_hint_old">Code for Cellular 1.1: in Cellular open Link › Pair with Android phone and scan it there (the Camera app cannot open this one).</string>
+    <string name="pair_hint_old">Code for MorPhone 1.1: in MorPhone open Link › Pair with Android phone and scan it there (the Camera app cannot open this one).</string>
     <string name="step_permissions">Permissions</string>
     <string name="step_dialer">Default phone app</string>
     <string name="step_battery">Unrestricted battery use</string>
@@ -284,9 +284,9 @@
     <string name="ui_audio_blocked_title">This phone blocks call audio</string>
     <string name="ui_pair_title">Pair a device</string>
     <string name="ui_pair_scan">Scan with the iPhone\'s camera</string>
-    <string name="ui_pair_scan_sub">Then tap Open in Cellular and allow Bluetooth when asked.</string>
+    <string name="ui_pair_scan_sub">Then tap Open in MorPhone and allow Bluetooth when asked.</string>
     <string name="ui_expires_in">Expires in %1$d:%2$02d</string>
-    <string name="ui_pair_old_app">Code for Cellular 1.1</string>
+    <string name="ui_pair_old_app">Code for MorPhone 1.1</string>
     <string name="ui_code_expired">The code has expired</string>
     <string name="ui_code_expired_sub">Each code works once and for 5 minutes.</string>
     <string name="ui_new_code">Show a new code</string>

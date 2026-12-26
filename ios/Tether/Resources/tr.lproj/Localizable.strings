@@ -213,7 +213,7 @@
 "Copy contacts to this iPhone" = "Kişileri bu iPhone'a kopyala";
 "%lld contacts from the Android phone in the MorPhone group" = "MorPhone grubunda Android telefondan %lld kişi";
 "Could not copy contacts: %@" = "Kişiler kopyalanamadı: %@";
-"Contacts access was refused: allow it in Settings › Cellular › Contacts." = "Kişilere erişim reddedildi: Ayarlar › Cellular › Kişiler'den izin verin.";
+"Contacts access was refused: allow it in Settings › MorPhone › Contacts." = "Kişilere erişim reddedildi: Ayarlar › MorPhone › Kişiler'den izin verin.";
 "No Results for “%@”" = "“%@” için Sonuç Yok";
 "Check the spelling or try a new search." = "Yazımı denetleyin veya yeni bir arama yapın.";
 "Inject method" = "Ekleme yöntemi";
@@ -249,7 +249,7 @@
 "Show the pairing code" = "Eşleştirme kodunu göster";
 "In MorPhone on Android, tap Pair iPhone. The QR code is available for five minutes." = "Android'deki MorPhone'da iPhone'u eşleştir'e dokunun. QR kod beş dakika boyunca kullanılabilir.";
 "Scan with this device" = "Bu cihazla tarayın";
-"Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in Cellular. You can also enter the code manually from the scanner." = "İki telefonu da yakında tutun. Kodu burada tarayın veya bu iPhone'un Kamera'sını ona tutup Cellular'da Aç'a dokunun. Kodu tarayıcıdan elle de girebilirsiniz.";
+"Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in MorPhone. You can also enter the code manually from the scanner." = "İki telefonu da yakında tutun. Kodu burada tarayın veya bu iPhone'un Kamera'sını ona tutup MorPhone'da Aç'a dokunun. Kodu tarayıcıdan elle de girebilirsiniz.";
 "Turn on Bluetooth in Settings on this device before pairing." = "Eşleştirmeden önce bu cihazda Ayarlar'dan Bluetooth'u açın.";
 "Scan Pairing Code" = "Eşleştirme Kodunu Tara";
 "Calls and texts stay on your devices and travel over an encrypted Bluetooth link." = "Aramalar ve mesajlar cihazlarınızda kalır ve şifreli bir Bluetooth bağlantısı üzerinden gider.";

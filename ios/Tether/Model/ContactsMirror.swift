@@ -84,7 +84,7 @@ final class ContactsMirror {
     func turnOn(_ contacts: [Contact], done: @escaping (Bool) -> Void) {
         store.requestAccess(for: .contacts) { granted, _ in
             Task { @MainActor in
-                if granted { self.lastHash = nil; self.run(contacts) } else { self.setStatus(String(localized: "Contacts access was refused: allow it in Settings › Cellular › Contacts.")) }
+                if granted { self.lastHash = nil; self.run(contacts) } else { self.setStatus(String(localized: "Contacts access was refused: allow it in Settings › MorPhone › Contacts.")) }
                 done(granted)
             }
         }
@@ -119,7 +119,7 @@ final class ContactsMirror {
                 if !plan.isEmpty { state = try self.apply(plan, state: state) }
                 Self.save(state)
                 let n = state.entries.count
-                Task { @MainActor in self.setStatus(String(localized: "\(n) contacts from the Android phone in the Tether group")) }
+                Task { @MainActor in self.setStatus(String(localized: "\(n) contacts from the Android phone in the MorPhone group")) }
             } catch {
                 Task { @MainActor in self.setStatus(String(localized: "Could not copy contacts: \(error.localizedDescription)")) }
             }
