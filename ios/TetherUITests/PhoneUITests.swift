@@ -4,6 +4,15 @@ import XCTest
 /// 10–12 unknown numbers (a test number, a short code, a USSD code).
 final class PhoneUITests: TetherUITestCase {
 
+    func testKeypadSuggestsMatchingContact() {
+        launch(["-TetherDemoKeypad", "0101"])
+        openTab("Keypad")
+        let suggestion = wait(element("keypad.suggestion"))
+        XCTAssertTrue(suggestion.label.contains("Sara"))
+        tap(suggestion)
+        XCTAssertTrue(element("keypad.number").label.contains("0101"))
+    }
+
     // MARK: Recents
 
     func testRecentsListAndMissedFilter() {
