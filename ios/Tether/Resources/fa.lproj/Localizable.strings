@@ -399,3 +399,6 @@
 "Calling mobile…" = "در حال تماس با همراه…";
 "More" = "بیشتر";
 "Search" = "جست‌وجو";
+
+"%lld More Results" = "%lld نتیجهٔ دیگر";
+"Matching Contacts" = "مخاطبان مشابه";

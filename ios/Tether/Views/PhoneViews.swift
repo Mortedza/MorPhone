@@ -152,6 +152,7 @@ struct KeypadView: View {
     @Environment(\.router) private var router
     @State private var number = ""
     @State private var longPressedZero = false
+    @State private var showMatches = false
     @State private var sub: Int?
 
     private let keys: [[(String, String)]] = [
@@ -176,12 +177,38 @@ struct KeypadView: View {
                         Label("Paste", systemImage: "doc.on.clipboard")
                     }
                 }
-            if let name = model.name(for: number), !number.isEmpty {
-                Text(name).font(.subheadline).foregroundStyle(.secondary)
-            } else {
-                Button { if let s = UIPasteboard.general.string { number = PhoneNumber.digits(s) } } label: {
-                    Label("Paste", systemImage: "doc.on.clipboard").font(.caption)
+            if !matches.isEmpty {
+                VStack(spacing: 0) {
+                    Button { number = matches[0].number } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "person.crop.circle")
+                            Text(matches[0].name).lineLimit(1)
+                            Spacer(minLength: 4)
+                            Text(model.formatted(matches[0].number))
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                                .environment(\.layoutDirection, .leftToRight)
+                        }
+                        .padding(.horizontal, 14).frame(height: 40)
+                        .contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("keypad.suggestion")
+                    if matches.count > 1 {
+                        Divider().padding(.leading, 14)
+                        Button { showMatches = true } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: "magnifyingglass")
+                                Text("\(matches.count - 1) More Results")
+                                Spacer()
+                            }.padding(.horizontal, 14).frame(height: 38)
+                        }
+                        .accessibilityIdentifier("keypad.moreResults")
+                    }
                 }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
+                .frame(maxWidth: 340)
+                .padding(.horizontal, 24)
             }
             SimPicker(sub: $sub)
             VStack(spacing: 14) {
@@ -230,6 +257,23 @@ struct KeypadView: View {
             .environment(\.layoutDirection, .leftToRight)
             Spacer()
         }
+        .sheet(isPresented: $showMatches) {
+            NavigationStack {
+                List(matches) { match in
+                    Button {
+                        number = match.number
+                        showMatches = false
+                    } label: {
+                        VStack(alignment: .leading) {
+                            Text(match.name)
+                            Text(model.formatted(match.number)).font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .navigationTitle("Matching Contacts")
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showMatches = false } } }
+            }
+        }
         .onAppear {
             if sub == nil { sub = model.keypadSim }
             #if DEBUG
@@ -240,6 +284,20 @@ struct KeypadView: View {
             takeRouted()
         }
         .onChangeCompat(of: router.keypadNumber) { _ in takeRouted() }
+    }
+
+    private struct Match: Identifiable {
+        let id: String
+        let name: String
+        let number: String
+    }
+
+    private var matches: [Match] {
+        guard !number.contains("*"), !number.contains("#"), SearchText.numberCore(number).count >= 2 else { return [] }
+        return model.data.contacts.flatMap { contact in
+            contact.phones.filter { SearchText.matches(number, names: [], numbers: [$0.n]) }
+                .map { Match(id: "\(contact.id):\($0.n)", name: contact.name, number: $0.n) }
+        }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
     /// A number from a link the owner did not call yet (cancelled, or the Android phone was not connected).
