@@ -25,6 +25,10 @@ jobs:
           mkdir Payload
           cp -R build-release/Build/Products/Release-iphoneos/*.app Payload/
           zip -qry Tether-Island.ipa Payload
+      - name: Verify Live Activity packaging
+        run: |
+          python3 tools/test_check_island_ipa.py
+          python3 tools/check_island_ipa.py ios/Tether-Island.ipa
       - name: Save IPA to a private draft
         env:
           GH_TOKEN: ${{ github.token }}

@@ -4,6 +4,15 @@
 
 ### iPhone
 
+#### بررسی بستهٔ Dynamic Island پس از iphone.3
+
+- ابزار `tools/check_island_ipa.py` به‌صورت محلی وجود فایل‌های اجرایی برنامه و افزونهٔ TetherIsland، فعال بودن Live Activities، نوع افزونهٔ WidgetKit و سازگاری شناسه‌های برنامه و افزونه را بررسی می‌کند.
+- در `.github/workflows/tether-iphone.yml` اجرای تست‌ها و بررسی IPA پیش از ذخیرهٔ پیش‌نویس اضافه شد. اگر بررسی شکست بخورد، پیش‌نویس ساخته نمی‌شود.
+- راهنمای بررسی فایل امضاشده با Python در ویندوز به README اضافه شد.
+- هر ۶ تست `tools/test_check_island_ipa.py` روی ویندوز موفق بود. فایل بدون امضای انتشار `v1.3.8-iphone.3` هم بررسی را گذراند و SHA-256 آن با مقدار GitHub یکسان بود. بررسی روی آیفون پس از امضای MyUD باقی مانده است.
+
+#### Earlier iPhone changes
+
 - Show both SIM signals and connection state in the compact Island. Group call controls near the bottom, with End in the middle. Request background time to finish Bluetooth setup when interrupted.
 
 - Added an optional Live Activity for Android signal, network and battery. This uses Apple ActivityKit on iOS 16.2 and later.

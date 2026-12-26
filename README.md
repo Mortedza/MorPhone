@@ -67,6 +67,18 @@ Set-Location tether-iphone-build
 3. مک ابری سورس همان شاخه را می‌گیرد و با XcodeGen و Xcode خروجی بدون امضا می‌سازد. فایل در [Releases](https://github.com/PeexellZ/tether-iphone-build/releases) به شکل پیش‌نویس ذخیره می‌شود. این روش به سهمیهٔ ذخیرهٔ Actions Artifacts وابسته نیست.
 4. وجود افزونهٔ `Payload/*.app/PlugIns/TetherIsland.appex` و کلید `NSSupportsLiveActivities` را بررسی کن. پس از آزمایش، نسخه را با تگ جدید منتشر کن. برای تغییرات صرفاً iOS به اجرای workflow قدیمی اندروید نیازی نیست.
 
+### بررسی فایل IPA روی ویندوز
+
+در شاخهٔ توسعه، GitHub Actions پیش از ذخیرهٔ پیش‌نویس، ساختار فایل IPA را بررسی می‌کند. اگر MyUD فایل امضاشده را برای دانلود در اختیارت گذاشت، آن را با نام `Tether-signed.ipa` در Downloads ذخیره کن و از پوشهٔ مخزن با Python 3 اجرا کن.
+
+```powershell
+py -3 tools/check_island_ipa.py "$HOME\Downloads\Tether-signed.ipa"
+```
+
+پیام `Live Activity packaging OK` یعنی افزونه، فایل‌های اجرایی و تنظیمات لازم در بسته پیدا شده‌اند و شناسهٔ افزونه با برنامه سازگار است. اگر خطای `Missing, empty or duplicate file` برای افزونه دیدی، هنگام امضای مجدد گزینهٔ نگه‌داشتن Widget را بررسی کن. اعتبار امضا و اجرای Live Activity را روی آیفون آزمایش کن.
+
+تغییرات هر مرحله و نتیجهٔ تست‌ها را در [گزارش تغییرات](CHANGELOG.md) ثبت می‌کنیم.
+
 ## اولویت‌های تست بعدی
 
 - [ ] روی آیفون ۱۷ بعد از امضای MyUD بررسی کن افزونه حذف نشده و Live Activity شروع می‌شود.
