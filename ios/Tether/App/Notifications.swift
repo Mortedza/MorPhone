@@ -74,7 +74,9 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
         } else if let photo, let attachment = Self.photoAttachment(photo, key: "sms-\(m.id)") {
             content.attachments = [attachment]
         }
-        center.add(UNNotificationRequest(identifier: "sms-\(m.id)", content: final, trigger: nil))
+        center.add(UNNotificationRequest(identifier: "sms-\(m.id)", content: final, trigger: nil)) { error in
+            if let error { AppEvents.shared.add("SMS notification failed: \((error as NSError).code)") }
+        }
     }
 
     /// The sender's own photo as a notification thumbnail file (iOS moves the file into its store).
@@ -154,7 +156,7 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
 /// Contact photo or an iOS-style grey monogram, as PNG data for notifications.
 enum AvatarImage {
     static func initials(_ name: String) -> String? {
-        let letters = name.split(separator: " ").prefix(2).compactMap { $0.first }.filter { $0.isLetter }
+        let letters = name.split(separator: " ").prefix(1).compactMap { $0.first }.filter { $0.isLetter }
         return letters.isEmpty ? nil : String(letters).uppercased()
     }
 
@@ -169,8 +171,8 @@ enum AvatarImage {
                 img.draw(in: CGRect(x: (side - w) / 2, y: (side - h) / 2, width: w, height: h))
                 return
             }
-            let colors = [UIColor(red: 0.65, green: 0.67, blue: 0.72, alpha: 1).cgColor,   // theme: ok, Apple's contact-avatar grey
-                          UIColor(red: 0.52, green: 0.54, blue: 0.58, alpha: 1).cgColor] as CFArray   // theme: ok, Apple's contact-avatar grey
+            let colors = [UIColor(red: 0.32, green: 0.31, blue: 0.42, alpha: 1).cgColor,   // theme: ok, POCO avatar gradient
+                          UIColor(red: 0.17, green: 0.14, blue: 0.27, alpha: 1).cgColor] as CFArray   // theme: ok, POCO avatar gradient
             if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
                 ctx.cgContext.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: side), options: [])
             }

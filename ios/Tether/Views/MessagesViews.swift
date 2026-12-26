@@ -105,19 +105,6 @@ struct MessagesView: View {
                         .accessibilityIdentifier("searchHit.\(m.id)")
                     }
                 } else {
-                    // Many unread texts (an SMS app's backlog): Read All in plain sight, not only in the Edit menu.
-                    if !selecting && model.unreadTotal > 0 {
-                        HStack {
-                            Label("\(model.unreadTotal) unread", systemImage: "envelope.badge")
-                                .font(.subheadline).foregroundStyle(.secondary)
-                                .accessibilityIdentifier("messages.unreadCount")
-                            Spacer()
-                            Button("Read All") { confirmReadAll = true }
-                                .buttonStyle(.borderless)
-                                .font(.subheadline.weight(.semibold))
-                                .accessibilityIdentifier("messages.readAllRow")
-                        }
-                    }
                     ForEach(visibleConversations) { c in
                         NavigationLink(value: c.thread) { ConversationRow(conversation: c) }
                             .listRowInsets(EdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 14))
@@ -181,9 +168,12 @@ struct MessagesView: View {
             } message: {
                 Text("You will not receive phone calls or messages from people on the block list.")
             }
-            .searchable(text: $search, prompt: Text("Search messages"))
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !selecting { searchBar }
+            }
             .scrollDismissesKeyboard(.immediately)
             .refreshable { model.requestSync() }
+            .navigationBarTitleDisplayMode(.large)
             .navigationTitle(unreadOnly ? LocalizedStringKey("Unread") : LocalizedStringKey("Messages"))
             .toolbar(selecting ? .hidden : .automatic, for: .tabBar)
             .toolbar {
@@ -198,12 +188,8 @@ struct MessagesView: View {
                         Menu {
                             Button { startSelecting() } label: { Label("Select Messages", systemImage: "checkmark.circle") }
                                 .disabled(model.conversations.isEmpty)
-                            Button { model.markAllRead() } label: { Label("Read All", systemImage: "envelope.open") }
+                            Button { confirmReadAll = true } label: { Label("Read All", systemImage: "envelope.open") }
                                 .disabled(model.unreadTotal == 0)
-                            Picker("Filter", selection: $unreadOnly) {
-                                Label("All Messages", systemImage: "message").tag(false)
-                                Label("Unread", systemImage: "message.badge").tag(true)
-                            }
                         } label: { Text("Edit") }
                         .accessibilityIdentifier("messages.edit")
                     }
@@ -213,9 +199,15 @@ struct MessagesView: View {
                         Button { finishSelecting() } label: { Text("Done").fontWeight(.semibold) }
                             .accessibilityIdentifier("messages.done")
                     } else {
-                        Button { hideKeyboard(); composing = true } label: { Image(systemName: "square.and.pencil") }
-                            .disabled(!model.linkState.isConnected)
-                            .accessibilityIdentifier("messages.compose")
+                        Menu {
+                            Picker("Filter", selection: $unreadOnly) {
+                                Label("All Messages", systemImage: "message").tag(false)
+                                Label("Unread", systemImage: "message.badge").tag(true)
+                            }
+                        } label: {
+                            Image(systemName: unreadOnly ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
+                        }
+                        .accessibilityLabel(Text("Filter"))
                     }
                 }
                 ToolbarItemGroup(placement: .bottomBar) {
@@ -266,6 +258,31 @@ struct MessagesView: View {
         }
     }
 
+    private var searchBar: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                TextField("Search", text: $search)
+                    .submitLabel(.search)
+                    .accessibilityIdentifier("messages.search")
+                if !search.isEmpty {
+                    Button { search = "" } label: { Image(systemName: "xmark.circle.fill") }
+                        .accessibilityLabel(Text("Clear"))
+                }
+            }
+            .padding(.horizontal, 15).frame(height: 48)
+            .messageGlass()
+            Button { hideKeyboard(); composing = true } label: {
+                Image(systemName: "square.and.pencil").font(.title3)
+                    .frame(width: 48, height: 48).messageGlass()
+            }
+            .disabled(!model.linkState.isConnected)
+            .accessibilityIdentifier("messages.compose")
+        }
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 22).padding(.vertical, 8)
+    }
+
     private var searchHits: [Sms] {
         let q = search.lowercased()
         _ = q
@@ -299,11 +316,8 @@ struct ConversationRow: View {
                     Spacer()
                     Text(shortTime(conversation.last.date)).font(.subheadline).foregroundStyle(.secondary).lineLimit(1).layoutPriority(1)
                 }
-                Text(MessageText.plain(conversation.last.body)).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                Text(MessageText.plain(conversation.last.body)).font(.subheadline).foregroundStyle(.secondary).lineLimit(2, reservesSpace: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if let sim = model.simName(conversation.last.sub) {
-                    Label(sim, systemImage: "simcard").font(.caption2).foregroundStyle(.secondary).labelStyle(.titleAndIcon)
-                }
             }
         }
         .padding(.vertical, 4)
@@ -491,44 +505,18 @@ struct ThreadView: View {
                 if selecting {
                     Text("\(chosen.count) Selected").font(.headline)
                         .accessibilityIdentifier("thread.selectedCount")
-                } else {
-                    VStack(spacing: 1) {
-                        Avatar(name: name, photo: model.photo(for: address), size: 26)
-                        Text(name).font(.caption2).lineLimit(1)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("thread.title")
-                }
-            }
-            ToolbarItem(placement: .navigationBarTrailing) {
-                if !selecting {
-                    Button { model.call(address, rememberedFor: address) } label: { Image(systemName: "phone") }
-                        .disabled(!model.linkState.isConnected || address.isEmpty)
-                        .accessibilityIdentifier("thread.call")
                 }
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 if selecting {
                     Button { finishSelecting() } label: { Text("Done").fontWeight(.semibold) }
                         .accessibilityIdentifier("thread.done")
-                } else {
-                    Menu {
-                        let muted = model.isMuted(thread)
-                        Color.clear.frame(width: 0, height: 0).onAppear { focused = false }
-                        Button { model.setMuted(thread, !muted) } label: {
-                            Label(muted ? "Show Alerts" : "Hide Alerts", systemImage: muted ? "bell" : "bell.slash")
-                        }
-                        if model.isBlocked(address) {
-                            Button { model.setBlocked(address, false) } label: { Label("Unblock this Caller", systemImage: "hand.raised.slash") }
-                        } else {
-                            Button(role: .destructive) { confirmBlock = true } label: { Label("Block this Caller", systemImage: "hand.raised") }
-                        }
-                        Button(role: .destructive) { confirmDelete = true } label: { Label("Delete Conversation", systemImage: "trash") }
-                    } label: { Image(systemName: "ellipsis.circle") }
-                    .disabled(!model.linkState.isConnected || address.isEmpty)
-                    .accessibilityIdentifier("thread.menu")
                 }
             }
+        }
+        .toolbar(selecting ? .visible : .hidden, for: .navigationBar)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if !selecting { conversationHeader(name) }
         }
         .confirmationDialog("\(chosen.count) Selected", isPresented: $confirmDeletePicked, titleVisibility: .visible) {
             Button(chosen.count == 1 ? LocalizedStringKey("Delete Message") : LocalizedStringKey("Delete \(chosen.count) Messages"),
@@ -583,6 +571,48 @@ struct ThreadView: View {
             // The view that replaced this one (the real thread after a first text) may already have set its own.
             if model.openThread == thread { model.openThread = nil }
         }
+    }
+
+    private func conversationHeader(_ name: String) -> some View {
+        HStack(alignment: .top, spacing: 6) {
+            Button { dismiss() } label: {
+                Image(systemName: "chevron.backward").font(.title3.weight(.semibold))
+                    .frame(width: 44, height: 44).messageGlass()
+            }.accessibilityLabel(Text("Back"))
+            Spacer(minLength: 0)
+                    Menu {
+                        let muted = model.isMuted(thread)
+                        Color.clear.frame(width: 0, height: 0).onAppear { focused = false }
+                        Button { model.setMuted(thread, !muted) } label: {
+                            Label(muted ? "Show Alerts" : "Hide Alerts", systemImage: muted ? "bell" : "bell.slash")
+                        }
+                        if model.isBlocked(address) {
+                            Button { model.setBlocked(address, false) } label: { Label("Unblock this Caller", systemImage: "hand.raised.slash") }
+                        } else {
+                            Button(role: .destructive) { confirmBlock = true } label: { Label("Block this Caller", systemImage: "hand.raised") }
+                        }
+                        Button(role: .destructive) { confirmDelete = true } label: { Label("Delete Conversation", systemImage: "trash") }
+                    } label: {
+                        VStack(spacing: -3) {
+                            Avatar(name: name, photo: model.photo(for: address), size: 60)
+                            HStack(spacing: 4) {
+                                Text(name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                Image(systemName: "chevron.forward").font(.caption2.bold()).foregroundStyle(.secondary)
+                            }.padding(.horizontal, 12).frame(height: 32).messageGlass()
+                        }.accessibilityIdentifier("thread.title")
+                    }
+                    .disabled(!model.linkState.isConnected || address.isEmpty)
+                    .accessibilityIdentifier("thread.menu")
+            Spacer(minLength: 0)
+            Button { model.call(address, rememberedFor: address) } label: {
+                Image(systemName: "phone").font(.title3)
+                    .frame(width: 44, height: 44).messageGlass()
+            }
+            .disabled(!model.linkState.isConnected || address.contains(where: { $0.isLetter }) || DialLink.dialable(address) == nil)
+            .accessibilityIdentifier("thread.call")
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 16).padding(.vertical, 5)
     }
 
     private func selectionBar(_ chosen: [Sms]) -> some View {
@@ -697,6 +727,7 @@ struct Bubble: View {
         // The shape is drawn in left-to-right coordinates; in right-to-left layouts the sides swap.
         let onRight = (direction == .leftToRight) == mine
         let rich = RichTextCache.shared.entry(for: message, mine: mine)
+        let largeEmoji = Self.emojiOnly(message.body)
         VStack(alignment: mine ? .trailing : .leading, spacing: 4) {
             if reactionBar {
                 ReactionBar(current: reactions.first { $0.mine }?.emoji, pick: choose)
@@ -705,13 +736,14 @@ struct Bubble: View {
             HStack(spacing: 0) {
                 if mine { Spacer(minLength: 60) }
                 Text(rich.text)
+                    .font(largeEmoji ? .system(size: 43) : .body)
                     // The text's own direction (Persian / English) decides its alignment, whatever the app language.
                     .environment(\.layoutDirection, rich.parsed.rightToLeft ? .rightToLeft : .leftToRight)
                     .multilineTextAlignment(.leading)
                     .tint(mine ? .white : .blue)
-                    .padding(.horizontal, 13).padding(.vertical, 8)
+                    .padding(.horizontal, largeEmoji ? 2 : 14).padding(.vertical, largeEmoji ? 2 : 8)
                     .foregroundStyle(mine ? .white : .primary)
-                    .background(mine ? Color.green : Color(.systemGray5), in: BubbleShape(mine: onRight, tail: tail))
+                    .background(largeEmoji ? Color.clear : (mine ? Color.green : Color(.systemGray5)), in: BubbleShape(mine: onRight, tail: tail))
                     .contentShape(.contextMenuPreview, BubbleShape(mine: onRight, tail: false))
                     .environment(\.openURL, OpenURLAction { url in handle(url) })
                     // Double tap, as in Messages; simultaneous so links in the bubble keep working.
@@ -777,6 +809,15 @@ struct Bubble: View {
                 Button("Send message") { Router.shared.compose(to: n) }
                 Button("Copy") { UIPasteboard.general.string = n; model.flash(String(localized: "Copied")) }
             }
+        }
+    }
+
+    static func emojiOnly(_ text: String) -> Bool {
+        let symbols = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !symbols.isEmpty, symbols.prefix(4).count <= 3 else { return false }
+        return symbols.allSatisfy { ch in
+            guard let first = ch.unicodeScalars.first, first.properties.isEmoji else { return false }
+            return first.properties.isEmojiPresentation || ch.unicodeScalars.count > 1
         }
     }
 
@@ -1047,8 +1088,7 @@ struct ThreadComposer: View {
 
     private var bodyContent: some View {
         HStack(alignment: .bottom, spacing: 8) {
-            SimPicker(sub: $sub)
-                .padding(.bottom, 3)
+            SimPicker(sub: $sub, compact: true)
             HStack(alignment: .bottom, spacing: 4) {
                 TextField("Text Message · SMS", text: $text, axis: .vertical)
                     .lineLimit(1...6)
@@ -1068,13 +1108,26 @@ struct ThreadComposer: View {
                 .accessibilityLabel(Text("Send"))
                 .accessibilityIdentifier("thread.send")
             }
-            .frame(minHeight: 38)
-            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).strokeBorder(Color(.separator), lineWidth: 0.5))
+            .frame(minHeight: 42)
+            .messageGlass(radius: 21)
         }
-        .padding(.horizontal, 12).padding(.vertical, 8)
-        .background(.ultraThinMaterial)
+        .padding(.horizontal, 16).padding(.vertical, 8)
         .onAppear { text = model.draft(for: address) }
         .onDisappear { model.setDraft(text, for: address) }
+    }
+}
+
+private extension View {
+    @ViewBuilder func messageGlass(radius: CGFloat = 28) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        #if compiler(>=6.2)
+        if #available(iOS 26, *) {
+            glassEffect(.regular, in: shape)
+        } else {
+            background(.regularMaterial, in: shape)
+        }
+        #else
+        background(.regularMaterial, in: shape)
+        #endif
     }
 }

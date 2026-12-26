@@ -160,6 +160,12 @@ struct TetherApp: App {
         RootView()
             .environment(\.appModel, AppModel.shared)
             .environment(\.router, Router.shared)
+            .task {
+                while !Task.isCancelled {
+                    do { try await Task.sleep(nanoseconds: 60_000_000_000) } catch { return }
+                    AppModel.shared.refreshPhoneIfNeeded()
+                }
+            }
             .onOpenURL { Router.shared.open(url: $0) }
             .onContinueUserActivity("INStartCallIntent") { Router.shared.continueActivity($0) }
             .onContinueUserActivity("INStartAudioCallIntent") { Router.shared.continueActivity($0) }
@@ -169,6 +175,7 @@ struct TetherApp: App {
                 if p == .active {
                     BackgroundHandshake.finish()
                     let m = AppModel.shared
+                    m.refreshPhoneIfNeeded()
                     m.calls.checkCallKit()
                     m.requestSync()
                     Microphone.askIfNeeded(paired: m.isPaired, foreground: true)

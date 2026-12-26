@@ -66,8 +66,13 @@ struct LinkView: View {
 
                 SigningSection()
 
-                if let s = model.status {
+                if let s = model.liveStatus {
                     Section("Phone") {
+                        if let updated = model.lastPhoneUpdate {
+                            LabeledContent("Last update") {
+                                Text(updated, style: .time)
+                            }
+                        }
                         LabeledContent("Battery", value: "\(s.battery)%" + (s.charging ? " ⚡︎" : ""))
                         ForEach(s.sims) { sim in
                             LabeledContent {

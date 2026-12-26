@@ -22,7 +22,7 @@ struct InCallView: View {
                 background(call)
                 VStack(spacing: 0) {
                     header(call)
-                        .padding(.top, 12)
+                        .padding(.top, 32)
                     Spacer()
                     if keypad {
                         KeypadPad(typed: $typed) { d in model.calls.dtmf(call.uuid, d) }
@@ -35,7 +35,7 @@ struct InCallView: View {
                     if keypad {
                         bottomRow(call).padding(.top, 20)
                     }
-                    Color.clear.frame(height: keypad ? 12 : 40)
+                    Color.clear.frame(height: keypad ? 12 : 24)
                 }
                 .padding(.horizontal, 18)
             }
@@ -58,10 +58,10 @@ struct InCallView: View {
                 }
                 LinearGradient(colors: [.black.opacity(0.25), .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
             } else {
-                LinearGradient(colors: [.indigo.opacity(0.55), .gray.opacity(0.38), .black],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-                RadialGradient(colors: [.blue.opacity(0.26), .clear], center: .topTrailing,
-                               startRadius: 0, endRadius: 420)
+                LinearGradient(colors: [Color(red: 0.21, green: 0.20, blue: 0.23),
+                                        Color(red: 0.35, green: 0.31, blue: 0.40),
+                                        Color(red: 0.22, green: 0.20, blue: 0.27)],
+                               startPoint: .top, endPoint: .bottom)
             }
         }
         .ignoresSafeArea()
@@ -73,38 +73,19 @@ struct InCallView: View {
     }
 
     private func header(_ call: CallScreen) -> some View {
-        VStack(spacing: 8) {
-            HStack {
-                Button { model.showCallScreen = false; model.callScreenDismissed = true } label: {
-                    Image(systemName: "chevron.down").font(.system(size: 18, weight: .semibold))
-                        .frame(width: 36, height: 36).background(.white.opacity(0.12), in: Circle())
-                }
-                .accessibilityLabel(Text("Hide call screen"))
-                .accessibilityIdentifier("incall.hide")
-                Spacer()
-                if let sim = model.simName(call.sub) {
-                    Label(sim, systemImage: "simcard").font(.footnote.weight(.medium)).opacity(0.7)
-                }
-            }
-            if !keypad {
-                Avatar(name: call.name ?? call.number, photo: model.photo(for: call.number), size: 96)
-                    .overlay(Circle().stroke(.white.opacity(0.2), lineWidth: 1))
-                    .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
-                    .padding(.vertical, 10)
-                    .accessibilityHidden(true)
-            }
+        VStack(spacing: 4) {
+            CallStatusText(call: call)
+                .font(.system(size: 19, weight: .medium))
+                .opacity(0.78)
+                .accessibilityIdentifier("incall.status")
             if keypad && !typed.isEmpty {
                 Text(typed).font(.system(size: 34, weight: .light)).lineLimit(1).minimumScaleFactor(0.5)
                     .environment(\.layoutDirection, .leftToRight)
             } else {
                 Text(call.name ?? model.formatted(call.number))
-                    .font(.system(size: 36, weight: .medium))
+                    .font(.system(size: 31, weight: .bold))
                     .lineLimit(1).minimumScaleFactor(0.5)
             }
-            CallStatusText(call: call)
-                .font(.system(size: 17))
-                .opacity(0.75)
-                .accessibilityIdentifier("incall.status")
             if CallAudioNotice.forCall(state: call.state, helper: model.status?.helper) == .needsWifi {
                 // The Android phone's audio helper is down and cannot start without Wi-Fi: the call has no audio at all.
                 Label("No call audio: turn on Wi-Fi on the Android phone for a moment.", systemImage: "speaker.slash.fill")
@@ -124,7 +105,7 @@ struct InCallView: View {
 
     private func controls(_ call: CallScreen) -> some View {
         let enabled = call.state != "ended"
-        return Grid(horizontalSpacing: 22, verticalSpacing: 20) {
+        return Grid(horizontalSpacing: 32, verticalSpacing: 22) {
             GridRow {
                 if call.routes.contains(where: { !$0.kind.isBuiltIn }) {
                     AudioRouteMenu(call: call) { model.calls.selectRoute($0) }
@@ -145,15 +126,31 @@ struct InCallView: View {
                 .accessibilityIdentifier("incall.mute")
             }.disabled(!enabled)
             GridRow {
-                RoundControl(icon: "person.crop.circle", label: "Contacts", on: false) {
-                    model.showCallScreen = false; model.callScreenDismissed = true; Router.shared.tab = .contacts
+                Menu {
+                    Button {
+                        model.showCallScreen = false
+                        model.callScreenDismissed = true
+                    } label: { Label("Hide call screen", systemImage: "chevron.down") }
+                    Button {
+                        model.showCallScreen = false
+                        model.callScreenDismissed = true
+                        Router.shared.tab = .contacts
+                    } label: { Label("Contacts", systemImage: "person.crop.circle") }
+                    if let sim = model.simName(call.sub) { Label(sim, systemImage: "simcard") }
+                } label: {
+                    VStack(spacing: 8) {
+                        Image(systemName: "ellipsis").font(.system(size: 26, weight: .bold))
+                            .frame(width: 78, height: 78).callSurface(selected: false)
+                        Text("More").font(.system(size: 14, weight: .medium))
+                    }.foregroundStyle(.white)
                 }
-                .accessibilityIdentifier("incall.contacts").disabled(!enabled)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("incall.more")
                 VStack(spacing: 8) {
                     CallButton(color: .red, icon: "phone.down.fill") { model.calls.end(call.uuid) }
                         .accessibilityIdentifier("incall.end")
                         .disabled(!enabled && call.endTone == nil)
-                    Text("End").font(.system(size: 13, weight: .medium))
+                    Text("End").font(.system(size: 14, weight: .medium))
                 }
                 RoundControl(icon: "circle.grid.3x3.fill", label: "Keypad", on: false) { keypad = true }
                     .accessibilityIdentifier("incall.keypad").disabled(!enabled)
@@ -213,7 +210,7 @@ struct CallStatusText: View {
 
     private func status(at now: Date) -> String {
         switch call.state {
-        case "dialing", "connecting": String(localized: "calling…")
+        case "dialing", "connecting": String(localized: "Calling mobile…")
         case "ringing": String(localized: "Incoming call")
         case "holding": String(localized: "On hold")
         case "ended":
@@ -266,7 +263,7 @@ struct AudioRouteMenu: View {
                     .frame(width: 78, height: 78)
                     .foregroundStyle(onAccessory || call.speaker ? Color.black : Color.white)
                     .callSurface(selected: onAccessory || call.speaker)
-                Text("Audio").font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
+                Text("Audio").font(.system(size: 14, weight: .medium)).foregroundStyle(.white)
             }
         }
         .buttonStyle(.plain)
@@ -308,7 +305,7 @@ struct RoundControl: View {
                     .frame(width: 78, height: 78)
                     .foregroundStyle(on ? Color.black : Color.white)
                     .callSurface(selected: on)
-                Text(label).font(.system(size: 13, weight: .medium))
+                Text(label).font(.system(size: 14, weight: .medium))
             }
         }
         .buttonStyle(.plain)

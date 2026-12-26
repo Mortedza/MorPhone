@@ -90,7 +90,19 @@ final class AppModel {
     private(set) var linkState: TetherLink.State = .unpaired
     private(set) var data: Snapshot
     var status: StatusBody? { data.lastStatus }
+    private(set) var lastPhoneUpdate: Date?
+    private var lastStatusRequest: Date?
     private var hasLiveStatus = false
+
+    func refreshPhoneIfNeeded(now: Date = Date()) {
+        guard linkState.isConnected, !Self.demoMode,
+              now.timeIntervalSince(lastPhoneUpdate ?? .distantPast) >= 360,
+              now.timeIntervalSince(lastStatusRequest ?? .distantPast) >= 60 else { return }
+        lastStatusRequest = now
+        // Hub handles an empty audio.set as a read-only status request (no mic fields).
+        send(MsgType.audioSet, Empty())
+    }
+
     var liveStatus: StatusBody? { hasLiveStatus || Self.demoLinked ? status : nil }
     var firstCallChecks: Int {
         get { data.firstCallChecks ?? 0 }
@@ -447,6 +459,9 @@ final class AppModel {
     func pair(_ code: PairingCode) {
         if #available(iOS 16.2, *) { LinkActivity.end() }
         lastError = nil
+        lastPhoneUpdate = nil
+        lastStatusRequest = nil
+        hasLiveStatus = false
         data = Snapshot()
         store.wipe()
         rebuildIndex()
@@ -456,6 +471,9 @@ final class AppModel {
     func unpair() {
         if #available(iOS 16.2, *) { LinkActivity.end() }
         link.unpair()
+        lastPhoneUpdate = nil
+        lastStatusRequest = nil
+        hasLiveStatus = false
         data = Snapshot()
         store.wipe()
         rebuildIndex()
@@ -774,6 +792,8 @@ final class AppModel {
         if case .connected(let t) = s { extensionPort.transport = t }
         if s.isConnected && !wasConnected {
             // Before the sync: it carries what the extensions speak.
+            lastStatusRequest = nil
+            lastPhoneUpdate = nil
             extensionPort.isUp = true
             extensions.linkUp(extensionPort)
             lastError = nil
@@ -784,6 +804,7 @@ final class AppModel {
         }
         if !s.isConnected && wasConnected {
             hasLiveStatus = false
+            lastStatusRequest = nil
             extensionPort.isUp = false
             stopContactImport()
             extensions.linkDown()
@@ -811,6 +832,7 @@ final class AppModel {
             case MsgType.status:
                 // Kept in memory; saved with the next real change (a full snapshot write per status was wasted).
                 data.lastStatus = try Control.body(StatusBody.self, from: payload)
+                lastPhoneUpdate = Date()
                 hasLiveStatus = true
                 if #available(iOS 16.2, *) { LinkActivity.refresh(self) }
                 extensions.peerCaps(data.lastStatus?.caps)   // absent (older Android builds): no extensions

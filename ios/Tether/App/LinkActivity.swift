@@ -13,14 +13,14 @@ enum LinkActivity {
     static func content(_ model: AppModel) -> ActivityContent<PhoneStatus.ContentState> {
         let connected = model.linkState.isConnected
         let phone = connected ? model.liveStatus : nil
-        let lines = phone?.sims.prefix(2).map { sim in
+        let lines = phone?.sims.sorted { $0.slot < $1.slot }.prefix(2).map { sim in
             PhoneStatus.Line(slot: sim.slot + 1, bars: sim.hasService ? sim.signal : 0,
                              network: sim.hasService ? (sim.net ?? sim.carrier) :
                                 (sim.service == "emergency" ? "SOS" : String(localized: "No service")))
         } ?? []
         let state = PhoneStatus.ContentState(connected: connected, battery: phone?.battery,
                                              charging: phone?.charging ?? false, lines: lines)
-        return ActivityContent(state: state, staleDate: Date().addingTimeInterval(900))
+        return ActivityContent(state: state, staleDate: (model.lastPhoneUpdate ?? Date()).addingTimeInterval(900))
     }
 
     static func refresh(_ model: AppModel) {

@@ -53,9 +53,7 @@ private struct CompactSide: View {
 private struct Connection: View {
     let context: ActivityViewContext<PhoneStatus>
     var body: some View {
-        if context.isStale {
-            Image(systemName: "clock.fill").foregroundStyle(.white).accessibilityLabel(Text("Status outdated"))
-        } else if context.state.connected {
+        if context.state.connected {
             Image(systemName: "link").foregroundStyle(.white).accessibilityLabel(Text("Connected"))
         } else {
             Image(systemName: "antenna.radiowaves.left.and.right.slash")
@@ -67,16 +65,24 @@ private struct Connection: View {
 private struct DualSignal: View {
     let context: ActivityViewContext<PhoneStatus>
     var body: some View {
-        if context.isStale || !context.state.connected || context.state.lines.isEmpty {
-            Text("—").foregroundStyle(.secondary)
-        } else {
-            HStack(spacing: 4) {
-                ForEach(context.state.lines.sorted { $0.slot < $1.slot }, id: \.slot) { line in
-                    Bars(level: line.bars)
-                        .accessibilityLabel(Text("SIM \(line.slot), \(line.bars)/4"))
+        let lines = context.state.connected ? context.state.lines.sorted { $0.slot < $1.slot } : []
+        let stacked = lines.count != 1
+        VStack(spacing: 1) {
+            ForEach(0..<(stacked ? 2 : 1), id: \.self) { index in
+                let line = lines.indices.contains(index) ? lines[index] : nil
+                let level = min(4, max(0, line?.bars ?? 0))
+                HStack(alignment: .bottom, spacing: 1.5) {
+                    ForEach(0..<4, id: \.self) { bar in
+                        RoundedRectangle(cornerRadius: 0.8)
+                            .fill(Color.white.opacity(bar < level ? 1 : 0.28))
+                            .frame(width: 3, height: stacked ? CGFloat(2 + bar * 2) : CGFloat(4 + bar * 3))
+                    }
                 }
-            }.environment(\.layoutDirection, .leftToRight)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("SIM \(line?.slot ?? (index + 1)), \(level)/4"))
+            }
         }
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 
@@ -112,10 +118,10 @@ private struct Networks: View {
     let context: ActivityViewContext<PhoneStatus>
     var body: some View {
         HStack(spacing: 12) {
-            if context.isStale {
-                Text("Status outdated")
-            } else if !context.state.connected {
+            if !context.state.connected {
                 Text("Disconnected")
+            } else if context.isStale {
+                Text("Status outdated")
             } else if context.state.lines.isEmpty {
                 Text("Connected")
             } else {

@@ -31,7 +31,6 @@ struct RootView: View {
         VStack(spacing: 0) {
             ReturnToCallBanner()
             RemoteCallBanner()
-            if model.isPaired || router.tab != .link { StatusStrip() }
             TabView(selection: $router.tab) {
                 RecentsView()
                     .tabItem { Label("Recents", systemImage: "clock") }
@@ -159,70 +158,6 @@ struct RemoteCallBanner: View {
     }
 }
 
-/// Thin strip at the top: link state, battery and carrier of the Android phone.
-struct StatusStrip: View {
-    @Environment(\.appModel) private var model
-
-    var body: some View { WithPerceptionTracking { bodyContent } }
-
-    @ViewBuilder private var bodyContent: some View {
-        HStack(spacing: 10) {
-            Circle().fill(dotColor).frame(width: 8, height: 8)
-            Text(stateText).font(.caption.weight(.semibold))
-            Spacer(minLength: 4)
-            if let s = model.status, model.linkState.isConnected || AppModel.demoMode {
-                ForEach(s.sims) { sim in SimStatus(sim: sim, showName: s.sims.count > 1) }
-                HStack(spacing: 2) {
-                    Image(systemName: s.charging ? "battery.100.bolt" : batteryIcon(s.battery))
-                    Text("\(s.battery)%").font(.caption2.monospacedDigit())
-                }
-                .foregroundStyle(s.battery <= 15 && !s.charging ? .red : .secondary)
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 6)
-        .background(stripBackground)
-    }
-
-    private var dotColor: Color {
-        switch model.linkState {
-        case .connected: .green
-        case .connecting, .handshaking: .orange
-        case .searching: model.isPaired ? .orange : .gray
-        default: model.isPaired ? .red : .gray
-        }
-    }
-
-    private var stripBackground: Color {
-        if model.isPaired, !model.linkState.isConnected, model.linkState != .searching {
-            return Color.red.opacity(0.12)
-        }
-        return Color(.secondarySystemBackground)
-    }
-
-    private var stateText: LocalizedStringKey {
-        switch model.linkState {
-        case .connected: "Connected"
-        case .connecting, .handshaking: "Connecting…"
-        case .poweredOff: "Bluetooth is off"
-        case .unauthorized: "Bluetooth not allowed"
-        case .unpaired: "Not paired"
-        case .searching: model.isPaired ? "Searching…" : "Not paired"
-        }
-    }
-
-    private func batteryIcon(_ p: Int) -> String {
-        switch p {
-        case ..<13: "battery.0"
-        case ..<38: "battery.25"
-        case ..<63: "battery.50"
-        case ..<88: "battery.75"
-        default: "battery.100"
-        }
-    }
-}
-
-/// One SIM in the status strip: bars, network type (5G / LTE+ / H+ …), roaming, or "No service".
 struct SimStatus: View {
     let sim: SimInfo
     var showName = true
@@ -267,7 +202,7 @@ struct Avatar: View {
                 Image(uiImage: img).resizable().scaledToFill()
             } else {
                 ZStack {
-                    LinearGradient(colors: [Color(red: 0.65, green: 0.67, blue: 0.72), Color(red: 0.52, green: 0.54, blue: 0.58)],   // theme: ok, Apple's contact-avatar grey
+                    LinearGradient(colors: [Color(red: 0.32, green: 0.31, blue: 0.42), Color(red: 0.17, green: 0.14, blue: 0.27)],   // theme: ok, POCO avatar gradient
                                    startPoint: .top, endPoint: .bottom)
                     if let text = AvatarImage.initials(name) {
                         Text(text).font(.system(size: size * 0.42, weight: .medium)).foregroundStyle(.white)
@@ -286,6 +221,7 @@ struct Avatar: View {
 struct SimPicker: View {
     @Environment(\.appModel) private var model
     @Binding var sub: Int?
+    var compact = false
 
     var body: some View { WithPerceptionTracking { bodyContent } }
 
@@ -301,12 +237,20 @@ struct SimPicker: View {
                 }
                 .onAppear { hideKeyboard() }   // the menu must not open under / over the keyboard
             } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "simcard")
-                    Text(label).font(.caption.weight(.medium))
+                if compact {
+                    Image(systemName: "plus").font(.title3)
+                        .frame(width: 42, height: 42)
+                        .background(.regularMaterial, in: Circle())
+                        .foregroundStyle(.primary)
+                        .accessibilityLabel(Text(label))
+                } else {
+                    HStack(spacing: 4) {
+                        Image(systemName: "simcard")
+                        Text(label).font(.caption.weight(.medium))
+                    }
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(Color(.tertiarySystemFill), in: Capsule())
                 }
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(Color(.tertiarySystemFill), in: Capsule())
             }
             .accessibilityIdentifier("sim.picker")
         }
