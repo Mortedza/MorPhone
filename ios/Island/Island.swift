@@ -64,6 +64,12 @@ private struct Connection: View {
 
 private struct DualSignal: View {
     let context: ActivityViewContext<PhoneStatus>
+    // Carrier names and service errors are not radio technologies and do not fit the compact Island.
+    private static func radioType(_ value: String) -> String? {
+        let type = value.uppercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        return ["5G", "5G+", "LTE", "LTE+", "4G", "4G+", "3G", "H+", "H", "E", "G"].contains(type) ? type : nil
+    }
+
     var body: some View {
         let lines = context.state.connected ? context.state.lines.sorted { $0.slot < $1.slot } : []
         let stacked = lines.count != 1
@@ -71,15 +77,24 @@ private struct DualSignal: View {
             ForEach(0..<(stacked ? 2 : 1), id: \.self) { index in
                 let line = lines.indices.contains(index) ? lines[index] : nil
                 let level = min(4, max(0, line?.bars ?? 0))
-                HStack(alignment: .bottom, spacing: 1.5) {
-                    ForEach(0..<4, id: \.self) { bar in
-                        RoundedRectangle(cornerRadius: 0.8)
-                            .fill(Color.white.opacity(bar < level ? 1 : 0.28))
-                            .frame(width: 3, height: stacked ? CGFloat(2 + bar * 2) : CGFloat(4 + bar * 3))
+                HStack(alignment: .bottom, spacing: 2) {
+                    HStack(alignment: .bottom, spacing: 1.5) {
+                        ForEach(0..<4, id: \.self) { bar in
+                            RoundedRectangle(cornerRadius: 0.8)
+                                .fill(Color.white.opacity(bar < level ? 1 : 0.28))
+                                .frame(width: 3, height: stacked ? CGFloat(2 + bar * 2) : CGFloat(4 + bar * 3))
+                        }
+                    }
+                    if let line, let network = Self.radioType(line.network) {
+                        Text(network)
+                            .font(.system(size: stacked ? 7 : 9, weight: .semibold))
+                            .lineLimit(1)
+                            .fixedSize()
+                            .foregroundStyle(.white)
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("SIM \(line?.slot ?? (index + 1)), \(level)/4"))
+                .accessibilityLabel(Text("SIM \(line?.slot ?? (index + 1)), \(level)/4, \(line?.network ?? "")"))
             }
         }
         .environment(\.layoutDirection, .leftToRight)
