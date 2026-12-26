@@ -1047,7 +1047,7 @@ class Hub(private val app: TetherApp) : ConnectionListener {
             (if (ok) "still reaches the uplink" else "does NOT reach the uplink: mic mute kept off on this phone"))
         return JSONObject().put("name", "inject:$method, phone mic muted").put("ok", ok).put("note",
             (if (ok) "the iPhone's voice still reaches the call with this phone's mic muted" else
-                "muting this phone's mic silences the iPhone's voice: Tether keeps the mic on") + "; " + row.optString("note"))
+                "muting this phone's mic silences the iPhone's voice: MorPhone keeps the mic on") + "; " + row.optString("note"))
     }
 
     // ------------------------------------------------------------------ call audio
@@ -1353,16 +1353,16 @@ class Hub(private val app: TetherApp) : ConnectionListener {
         /** A path-watch finding (the downlink delivering nothing, the injection not taken): straight into the link log. */
         fun onHelperPath(p: JSONObject) {
             if (running) p.optString("note").takeIf { it.isNotEmpty() }?.let { LinkLog.add("call audio: $it") }
-            // This phone gives Tether no call audio (only zeros in a real call; PathWatch never says so on the test
+            // This phone gives MorPhone no call audio (only zeros in a real call; PathWatch never says so on the test
             // line): give the call back to the phone (its own earpiece and microphone on again) instead of leaving
             // both ends silent, and do not bridge this firmware's calls again (issue #13).
             // Only after [AudioOwner.ZERO_CALLS] such calls in a row: one call of a silent far end looks the same.
             if (running && p.optString("event") == "down-zeros" && !onlyTestLine()) {
                 zerosThisCall = true
                 givenBack = true
-                if (helper.noteZeroCall()) LinkLog.add("call audio: this phone gives Tether no call audio (${AudioOwner.ZERO_CALLS} calls in a row): " +
+                if (helper.noteZeroCall()) LinkLog.add("call audio: this phone gives MorPhone no call audio (${AudioOwner.ZERO_CALLS} calls in a row): " +
                     "the call goes back to the Android phone (its earpiece and microphone), and calls are not bridged on this phone " +
-                    "until its software or Tether changes or a self-test during a call hears call audio. If calls on the phone itself " +
+                    "until its software or MorPhone changes or a self-test during a call hears call audio. If calls on the phone itself " +
                     "have no sound either, restart the phone once")
                 else LinkLog.add("call audio: only silence from this call for 15 s: it goes back to the Android phone (its earpiece and " +
                     "microphone); the next call is bridged again")
@@ -1371,7 +1371,7 @@ class Hub(private val app: TetherApp) : ConnectionListener {
         }
 
         /**
-         * This phone gives Tether no call audio ([why]): remember it per firmware and Tether version ("blocked"), and give
+         * This phone gives MorPhone no call audio ([why]): remember it per firmware and Tether version ("blocked"), and give
          * the call back to the phone at once: the next reconcile stops the bridge, which puts the phone's earpiece, volume
          * and microphone back; clients get `elsewhere` and status `helper.audio` "blocked".
          */
@@ -1379,7 +1379,7 @@ class Hub(private val app: TetherApp) : ConnectionListener {
             if (helper.audioBlocked()) return
             helper.rememberAudioBlocked()
             LinkLog.add("call audio: $why: the call goes back to the Android phone " +
-                "(its earpiece and microphone), and calls are not bridged on this phone until its software or Tether changes, " +
+                "(its earpiece and microphone), and calls are not bridged on this phone until its software or MorPhone changes, " +
                 "the phone's mic setting is chosen again, or a self-test during a call hears call audio. If calls on the phone itself have no sound either, restart the phone once")
             audioCtl.execute { reconcile(); broadcastCalls(); pushStatus() }
         }
@@ -1671,7 +1671,7 @@ class Hub(private val app: TetherApp) : ConnectionListener {
             if (!AudioRestart.wanted(android.os.Build.VERSION.SDK_INT, info, startChoice, restarts, since, active)) {
                 // No capture at all and no restart coming: the client would hear nothing and the phone's earpiece is muted.
                 if (AudioRestart.captureNone(android.os.Build.VERSION.SDK_INT, info, onlyTestLine(), active, since, restartWanted = false))
-                    giveBackToPhone("this phone does not let Tether capture the call's audio (every capture method failed: " +
+                    giveBackToPhone("this phone does not let MorPhone capture the call's audio (every capture method failed: " +
                         CallAudioReport.captureErrors(info) + ")")
                 return
             }
