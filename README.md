@@ -6,8 +6,8 @@
 
 ## دانلود
 
-- [MorPhone برای iPhone (IPA)](https://github.com/PeexellZ/MorPhone/releases/download/v1.3.8-morphone.1/MorPhone.ipa)
-- [MorPhone برای POCO (APK)](https://github.com/PeexellZ/MorPhone/releases/download/v1.3.8-morphone.1/MorPhone.apk)
+- [MorPhone برای iPhone (IPA)](https://github.com/PeexellZ/MorPhone/releases/download/v1.3.8-morphone.2/MorPhone.ipa)
+- [MorPhone برای POCO (APK)](https://github.com/PeexellZ/MorPhone/releases/download/v1.3.8-morphone.2/MorPhone.apk)
 - [نسخه‌ها و تغییرات](https://github.com/PeexellZ/MorPhone/releases)
 
 ## نصب
@@ -24,4 +24,4 @@
 - دو سیم‌کارت در Dynamic Island و ارسال دوره‌ای وضعیت
 - ساخت و تست رابط بازگشت در شبیه‌ساز موفق بوده است. APK امضاشده است. IPA بدون امضای Apple ارائه می‌شود. نصب روی گوشی واقعی هنوز آزمایش نشده است.
 
-بر پایه [Tether](https://github.com/amirwmr/tether) با مجوز MIT. [مخزن سورس خصوصی و گزارش تغییرات](https://github.com/PeexellZ/tether-iphone-build).
+بر پایه [Tether](https://github.com/amirwmr/tether) با مجوز MIT. [سورس و گزارش تغییرات](https://github.com/PeexellZ/MorPhone/blob/main/CHANGELOG.md).
