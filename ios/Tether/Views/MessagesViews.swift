@@ -46,6 +46,7 @@ struct MessagesView: View {
     private var listSelection: Binding<Set<Int64>> {
         Binding(get: { selecting ? selection : [] }, set: { new in
             if selecting { selection = new; return }
+            guard path.isEmpty else { return }
             if !search.isEmpty {
                 if let id = new.first, let hit = searchHits.first(where: { $0.id == id }) { path = [hit.thread] }
                 return
@@ -88,7 +89,7 @@ struct MessagesView: View {
                     let hits = searchHits
                     if hits.isEmpty { Text("No results").foregroundStyle(.secondary) }
                     ForEach(hits) { m in
-                        NavigationLink(value: m.thread) {
+                        Button { path = [m.thread] } label: {
                             HStack(spacing: 10) {
                                 Avatar(name: model.displayName(m.addr), photo: model.photo(for: m.addr), size: 44)
                                     .accessibilityHidden(true)
@@ -102,11 +103,25 @@ struct MessagesView: View {
                                 }
                             }.padding(.vertical, 4)
                         }
+                        .buttonStyle(.plain)
+                        .tag(m.id)
                         .accessibilityIdentifier("searchHit.\(m.id)")
                     }
                 } else {
                     ForEach(visibleConversations) { c in
-                        NavigationLink(value: c.thread) { ConversationRow(conversation: c) }
+                        Group {
+                            if selecting {
+                                ConversationRow(conversation: c)
+                            } else {
+                                Button { path = [c.thread] } label: {
+                                    HStack {
+                                        ConversationRow(conversation: c)
+                                        Image(systemName: "chevron.forward")
+                                            .font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                                    }.contentShape(Rectangle())
+                                }.buttonStyle(.plain)
+                            }
+                        }.tag(c.thread)
                             .listRowInsets(EdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 14))
                             .alignmentGuide(.listRowSeparatorLeading) { _ in 78 }
                             .accessibilityIdentifier("conversation.\(c.thread)")
@@ -579,7 +594,7 @@ struct ThreadView: View {
         HStack(alignment: .top, spacing: 6) {
             Button { goBack() } label: {
                 Image(systemName: "chevron.backward").font(.title3.weight(.semibold))
-                    .frame(width: 44, height: 44).messageGlass()
+                    .frame(width: 44, height: 44).messageGlass().contentShape(Rectangle())
             }.accessibilityLabel(Text("Back")).accessibilityIdentifier("thread.back")
             Spacer(minLength: 0)
             Menu {
