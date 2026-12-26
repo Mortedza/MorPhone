@@ -35,3 +35,6 @@ import json, sys
 summary = json.load(sys.stdin)
 print("Personal tests passed:", summary["passedTests"])
 assert summary["passedTests"] >= 2 and summary["failedTests"] == 0'
+
+xcodebuild -project Tether.xcodeproj -scheme TetherUI -configuration Debug -destination "id=$device" -derivedDataPath preview-build -skipMacroValidation CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO -only-testing:TetherUITests/MessagesUITests/testTappingAConversationOpensItAndBackReturns -resultBundlePath BackTest.xcresult test -quiet
+xcrun xcresulttool get test-results summary --path BackTest.xcresult | python3 -c 'import json,sys; s=json.load(sys.stdin); print("Back UI tests passed:",s["passedTests"]); assert s["passedTests"] >= 1 and s["failedTests"] == 0'

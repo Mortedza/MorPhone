@@ -6,7 +6,7 @@ import TetherCore
 /// the Phone app's Recents, Siri and caller ID show names as they would with the SIM in the iPhone (owner, 2026-12-01).
 ///
 /// It only ever touches contacts it created itself: their identifiers are kept in `contacts-mirror.json`, they are put
-/// in a "Tether" group, and a number already on one of the owner's own iPhone contacts is never copied again.
+/// in a "MorPhone" group, and a number already on one of the owner's own iPhone contacts is never copied again.
 /// Switching it off deletes exactly those contacts and the group.
 @MainActor
 final class ContactsMirror {
@@ -176,7 +176,7 @@ final class ContactsMirror {
     nonisolated private func ensureGroup(_ state: inout State) throws -> CNGroup {
         if let g = state.group, let found = try? store.groups(matching: CNGroup.predicateForGroups(withIdentifiers: [g])).first { return found }
         let g = CNMutableGroup()
-        g.name = "Tether"
+        g.name = "MorPhone"
         let req = CNSaveRequest()
         req.add(g, toContainerWithIdentifier: nil)
         try store.execute(req)

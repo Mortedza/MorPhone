@@ -12,7 +12,7 @@ settings:
     # Written by tools/release.sh from VERSION (MARKETING_VERSION without a pre-release suffix, as App Store rules
     # want; CURRENT_PROJECT_VERSION = the Android versionCode). The release workflow checks they agree.
     MARKETING_VERSION: "1.3.8"
-    CURRENT_PROJECT_VERSION: "1030903"
+    CURRENT_PROJECT_VERSION: "1030904"
     # Team, bundle id and display name come from Config/Tether.xcconfig + Config/Local.xcconfig (docs/BUILD.md).
     CODE_SIGN_STYLE: Automatic
 packages:
@@ -73,7 +73,7 @@ targets:
     info:
       path: Island/Info.plist
       properties:
-        CFBundleDisplayName: Tether
+        CFBundleDisplayName: MorPhone
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:

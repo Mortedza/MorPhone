@@ -28,8 +28,8 @@ android {
         applicationId = "app.tether.android.poco"
         minSdk = 26
         targetSdk = 36
-        versionCode = tetherVersionCode + 4
-        versionName = "$tetherVersion-poco.4"
+        versionCode = tetherVersionCode + 5
+        versionName = "$tetherVersion-poco.5"
     }
 
     signingConfigs {

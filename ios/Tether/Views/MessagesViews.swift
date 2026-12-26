@@ -229,7 +229,7 @@ struct MessagesView: View {
                     }
                 }
             }
-            .navigationDestination(for: Int64.self) { ThreadView(thread: $0) }
+            .navigationDestination(for: Int64.self) { ThreadView(thread: $0, goBack: { if !path.isEmpty { path.removeLast() } }) }
             .sheet(isPresented: $composing, onDismiss: { composeTo = "" }) {
                 ComposeView(initialTo: composeTo) { thread in
                     composing = false
@@ -328,6 +328,7 @@ struct ConversationRow: View {
 struct ThreadView: View {
     @Environment(\.appModel) private var model
     let thread: Int64
+    var goBack: () -> Void
     @State private var sub: Int?
     @State private var confirmDelete = false
     @State private var confirmBlock = false
@@ -539,7 +540,7 @@ struct ThreadView: View {
             .environment(\.appModel, AppModel.shared).environment(\.router, Router.shared)
         }
         .confirmationDialog(name, isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete Conversation", role: .destructive) { model.deleteConversation(thread); dismiss() }
+            Button("Delete Conversation", role: .destructive) { model.deleteConversation(thread); goBack() }
         } message: {
             Text("This conversation will be deleted from your Android phone and all your devices.")
         }
@@ -576,7 +577,7 @@ struct ThreadView: View {
 
     private func conversationHeader(_ name: String) -> some View {
         HStack(alignment: .top, spacing: 6) {
-            Button { dismiss() } label: {
+            Button { goBack() } label: {
                 Image(systemName: "chevron.backward").font(.title3.weight(.semibold))
                     .frame(width: 44, height: 44).messageGlass()
             }.accessibilityLabel(Text("Back")).accessibilityIdentifier("thread.back")
@@ -594,7 +595,7 @@ struct ThreadView: View {
                 }
                 Button(role: .destructive) { confirmDelete = true } label: { Label("Delete Conversation", systemImage: "trash") }
             } label: {
-                VStack(spacing: -3) {
+                VStack(spacing: 5) {
                     Avatar(name: name, photo: model.photo(for: address), size: 60)
                     HStack(spacing: 4) {
                         Text(name).font(.subheadline.weight(.semibold)).lineLimit(1)
