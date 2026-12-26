@@ -1,7 +1,7 @@
 name: Tether iPhone
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: macos-15
@@ -190,9 +190,9 @@ jobs:
           mkdir Payload
           cp -R build-release/Build/Products/Release-iphoneos/*.app Payload/
           zip -qry Tether-iPhone.ipa Payload
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Tether-iPhone
-          path: ios/Tether-iPhone.ipa
-          if-no-files-found: error
-          retention-days: 7
+      - name: Save IPA to a private draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shasum -a 256 ios/Tether-iPhone.ipa
+          gh release create "ipa-$GITHUB_RUN_ID" ios/Tether-iPhone.ipa --repo "$GITHUB_REPOSITORY" --draft --title "Tether iPhone $GITHUB_RUN_ID" --notes "Unsigned personal build" --target "$GITHUB_SHA"
