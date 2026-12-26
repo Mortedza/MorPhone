@@ -1,0 +1,198 @@
+name: Tether iPhone
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: amirwmr/tether
+          ref: e0a79c1d222fd45b3e3e0d306cc7b4b80487f3e6
+          persist-credentials: false
+      - name: Apply iPhone changes
+        run: |
+          git apply --unidiff-zero - <<'TETHER_PATCH'
+          diff --git a/ios/Tether/Resources/fa.lproj/Localizable.strings b/ios/Tether/Resources/fa.lproj/Localizable.strings
+          index 54c5064..157dc63 100644
+          --- a/ios/Tether/Resources/fa.lproj/Localizable.strings
+          +++ b/ios/Tether/Resources/fa.lproj/Localizable.strings
+          @@ -98,0 +99,2 @@
+          +"Outgoing call" = "تماس خروجی";
+          +"Declined call" = "تماس ردشده";
+          diff --git a/ios/Tether/Views/MessagesViews.swift b/ios/Tether/Views/MessagesViews.swift
+          index 3683525..14e5e8e 100644
+          --- a/ios/Tether/Views/MessagesViews.swift
+          +++ b/ios/Tether/Views/MessagesViews.swift
+          @@ -92,4 +92,12 @@ struct MessagesView: View {
+          -                            VStack(alignment: .leading, spacing: 2) {
+          -                                Text(model.displayName(m.addr)).font(.subheadline.weight(.semibold))
+          -                                Text(MessageText.plain(m.body)).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+          -                            }
+          +                            HStack(spacing: 10) {
+          +                                Avatar(name: model.displayName(m.addr), photo: model.photo(for: m.addr), size: 44)
+          +                                    .accessibilityHidden(true)
+          +                                VStack(alignment: .leading, spacing: 3) {
+          +                                    HStack {
+          +                                        Text(model.displayName(m.addr)).font(.headline).lineLimit(1)
+          +                                        Spacer(minLength: 4)
+          +                                        Text(shortTime(m.date)).font(.subheadline).foregroundStyle(.secondary)
+          +                                    }
+          +                                    Text(MessageText.plain(m.body)).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+          +                                }
+          +                            }.padding(.vertical, 4)
+          @@ -114,0 +123,2 @@ struct MessagesView: View {
+          +                            .listRowInsets(EdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 14))
+          +                            .alignmentGuide(.listRowSeparatorLeading) { _ in 78 }
+          @@ -277,2 +287,2 @@ struct ConversationRow: View {
+          -            Avatar(name: model.displayName(conversation.address), photo: model.photo(for: conversation.address), size: 46)
+          -            VStack(alignment: .leading, spacing: 2) {
+          +            Avatar(name: model.displayName(conversation.address), photo: model.photo(for: conversation.address), size: 48).accessibilityHidden(true)
+          +            VStack(alignment: .leading, spacing: 3) {
+          @@ -282 +292 @@ struct ConversationRow: View {
+          -                        Image(systemName: "moon.fill").font(.caption).foregroundStyle(.secondary)
+          +                        Image(systemName: "bell.slash.fill").font(.caption).foregroundStyle(.secondary)
+          @@ -290 +300 @@ struct ConversationRow: View {
+          -                    Text(shortTime(conversation.last.date)).font(.subheadline).foregroundStyle(.secondary)
+          +                    Text(shortTime(conversation.last.date)).font(.subheadline).foregroundStyle(.secondary).lineLimit(1).layoutPriority(1)
+          @@ -293 +303 @@ struct ConversationRow: View {
+          -                    .frame(maxWidth: .infinity, minHeight: 36, alignment: .topLeading)
+          +                    .frame(maxWidth: .infinity, alignment: .leading)
+          @@ -299,3 +309 @@ struct ConversationRow: View {
+          -        .padding(.vertical, 2)
+          -        .listRowInsets(EdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 14))
+          -        .alignmentGuide(.listRowSeparatorLeading) { _ in 76 }
+          +        .padding(.vertical, 4)
+          @@ -355 +363 @@ struct ThreadView: View {
+          -            let tail = next == nil || next!.incoming != m.incoming || next!.date - m.date > gap
+          +            let tail = next == nil || next!.incoming != m.incoming || (model.simName(next!.sub) != nil && next!.sub != m.sub) || next!.date - m.date > gap
+          @@ -703 +711 @@ struct Bubble: View {
+          -                    .tint(mine ? .white : Color("AccentColor"))
+          +                    .tint(mine ? .white : .blue)
+          @@ -831 +839 @@ private struct SelectableRow: ViewModifier {
+          -                    .foregroundStyle(picked ? Color("AccentColor") : Color.secondary)
+          +                    .foregroundStyle(picked ? Color.blue : Color.secondary)
+          @@ -911 +919 @@ private struct ReactionBar: View {
+          -                        .background(current == t.emoji ? Color("AccentColor").opacity(0.35) : Color.clear, in: Circle())
+          +                        .background(current == t.emoji ? Color.blue.opacity(0.35) : Color.clear, in: Circle())
+          @@ -1059 +1067 @@ struct ThreadComposer: View {
+          -                .padding(.trailing, 3).padding(.bottom, 3)
+          +                .padding(.trailing, 5).padding(.bottom, 4)
+          @@ -1063 +1071,3 @@ struct ThreadComposer: View {
+          -            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Color(.separator), lineWidth: 1))
+          +            .frame(minHeight: 38)
+          +            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 19, style: .continuous))
+          +            .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).strokeBorder(Color(.separator), lineWidth: 0.5))
+          @@ -1065,2 +1075,2 @@ struct ThreadComposer: View {
+          -        .padding(.horizontal, 10).padding(.vertical, 6)
+          -        .background(.bar)
+          +        .padding(.horizontal, 12).padding(.vertical, 8)
+          +        .background(.ultraThinMaterial)
+          diff --git a/ios/Tether/Views/PhoneViews.swift b/ios/Tether/Views/PhoneViews.swift
+          index 45d0a08..d1398ee 100644
+          --- a/ios/Tether/Views/PhoneViews.swift
+          +++ b/ios/Tether/Views/PhoneViews.swift
+          @@ -26,0 +27 @@ struct RecentsView: View {
+          +                let name = e.name ?? model.displayName(e.num)
+          @@ -28,6 +29,8 @@ struct RecentsView: View {
+          -                    Image(systemName: icon(e.type)).foregroundStyle(e.type == 3 || e.type == 5 ? .red : .secondary).frame(width: 22)
+          -                    VStack(alignment: .leading, spacing: 2) {
+          -                        Text(e.name ?? model.displayName(e.num))
+          -                            .font(.body.weight(.semibold))
+          -                            .foregroundStyle(e.type == 3 ? .red : .primary)
+          -                        HStack(spacing: 6) {
+          +                    Avatar(name: name, photo: model.photo(for: e.num), size: 44)
+          +                        .accessibilityHidden(true)
+          +                    VStack(alignment: .leading, spacing: 3) {
+          +                        Text(name).font(.headline).lineLimit(1)
+          +                            .foregroundStyle(e.type == 3 || e.type == 5 ? Color.red : Color.primary)
+          +                        HStack(spacing: 5) {
+          +                            Image(systemName: icon(e.type)).accessibilityHidden(true)
+          +                            Text(callKind(e.type))
+          @@ -35 +38 @@ struct RecentsView: View {
+          -                                Text(sim).font(.caption2).padding(.horizontal, 5)
+          +                                Text(sim).font(.caption2.weight(.medium)).padding(.horizontal, 5)
+          @@ -38 +40,0 @@ struct RecentsView: View {
+          -                            if e.dur > 0 { Text(Duration.seconds(e.dur).formatted(.time(pattern: .minuteSecond))) }
+          @@ -40 +42 @@ struct RecentsView: View {
+          -                        .font(.caption).foregroundStyle(.secondary)
+          +                        .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+          @@ -42,2 +44,8 @@ struct RecentsView: View {
+          -                    Spacer()
+          -                    Text(shortTime(e.date)).font(.caption).foregroundStyle(.secondary)
+          +                    Spacer(minLength: 0)
+          +                    VStack(alignment: .trailing, spacing: 3) {
+          +                        Text(shortTime(e.date)).font(.subheadline)
+          +                        if e.dur > 0 {
+          +                            Text(Duration.seconds(e.dur).formatted(.time(pattern: .minuteSecond)))
+          +                                .font(.caption.monospacedDigit())
+          +                        }
+          +                    }.foregroundStyle(.secondary).lineLimit(1)
+          @@ -44,0 +53,2 @@ struct RecentsView: View {
+          +                .padding(.vertical, 3)
+          +                .alignmentGuide(.listRowSeparatorLeading) { _ in 56 }
+          @@ -51 +61 @@ struct RecentsView: View {
+          -                    Button { message(e.num) } label: { Label("Message", systemImage: "message") }.tint(.teal)
+          +                    Button { message(e.num) } label: { Label("Message", systemImage: "message") }.tint(.green)
+          @@ -117,0 +128,11 @@ struct RecentsView: View {
+          +    private func callKind(_ type: Int) -> LocalizedStringKey {
+          +        switch type {
+          +        case 1: "Incoming call"
+          +        case 2: "Outgoing call"
+          +        case 3: "Missed Call"
+          +        case 5: "Declined call"
+          +        case 6: "Blocked"
+          +        default: "Call"
+          +        }
+          +    }
+          +
+          @@ -149 +170 @@ struct KeypadView: View {
+          -                .font(.system(size: 36, weight: .regular, design: .rounded))
+          +                .font(.system(size: 38, weight: .regular))
+          @@ -172,2 +193,4 @@ struct KeypadView: View {
+          -                                    Text(k.0).font(.system(size: 32, weight: .regular, design: .rounded))
+          -                                    Text(k.1).font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
+          +                                    Text(k.0).font(.system(size: 34, weight: .regular))
+          +                                    if !k.1.isEmpty || k.0 == "1" {
+          +                                        Text(k.1.isEmpty ? " " : k.1).font(.system(size: 10, weight: .bold)).tracking(1.5)
+          +                                    }
+          @@ -176 +199 @@ struct KeypadView: View {
+          -                                .background(Color(.secondarySystemBackground), in: Circle())
+          +                                .background(Color(.systemGray5), in: Circle())
+          @@ -198 +221 @@ struct KeypadView: View {
+          -                    Image(systemName: "delete.left").font(.system(size: 24)).frame(width: 78, height: 78).accessibilityLabel(Text("Delete"))
+          +                    Image(systemName: "delete.left.fill").font(.system(size: 24)).foregroundStyle(.primary).frame(width: 78, height: 78).accessibilityLabel(Text("Delete"))
+          @@ -199,0 +223 @@ struct KeypadView: View {
+          +                .buttonStyle(.plain)
+          diff --git a/ios/Tether/Views/RootView.swift b/ios/Tether/Views/RootView.swift
+          index 18f85d2..3571416 100644
+          --- a/ios/Tether/Views/RootView.swift
+          +++ b/ios/Tether/Views/RootView.swift
+          @@ -124,2 +124 @@ struct RootView: View {
+          -        .preferredColorScheme(.dark)
+          -        .tint(Color("AccentColor"))
+          +        .tint(.blue)
+          TETHER_PATCH
+      - name: Build unsigned iPhone app
+        working-directory: ios
+        run: |
+          set -eo pipefail
+          x=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
+          export DEVELOPER_DIR="$x/Contents/Developer"
+          xcodebuild -version
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          test "${sdk%%.*}" -ge 26
+          brew install xcodegen
+          xcodegen generate --quiet
+          xcodebuild -project Tether.xcodeproj -scheme Tether -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build-release -skipMacroValidation CODE_SIGNING_ALLOWED=NO build -quiet
+          mkdir Payload
+          cp -R build-release/Build/Products/Release-iphoneos/*.app Payload/
+          zip -qry Tether-iPhone.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tether-iPhone
+          path: ios/Tether-iPhone.ipa
+          if-no-files-found: error
+          retention-days: 7
