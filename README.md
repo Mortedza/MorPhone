@@ -6,6 +6,8 @@
 
 شاخهٔ [dev/iphone-4](https://github.com/PeexellZ/tether-iphone-build/tree/dev/iphone-4) شامل تغییرات آیفون و پوکو است. فایل‌ها در [پیش‌نویس‌های خصوصی GitHub](https://github.com/PeexellZ/tether-iphone-build/releases) نگهداری می‌شوند. [شرح تغییرات و نتایج آزمون](CHANGELOG.md) را ببین. نصب و تماس روی دو گوشی واقعی هنوز بررسی نشده است.
 
+[دانلود IPA نهایی بدون امضا](https://github.com/PeexellZ/tether-iphone-build/releases/tag/untagged-3f98dec60b9ec7dbd73c) · [دانلود APK امضاشده](https://github.com/PeexellZ/tether-iphone-build/releases/tag/untagged-dd2ff10c3a8b1dda3c68) · [تصاویر شبیه‌ساز](https://github.com/PeexellZ/tether-iphone-build/releases/tag/untagged-2d06fea48c4b6f61ea94)
+
 ### نصب روی POCO M7 و iPhone 17
 
 1. **قبل از جفت‌سازی دوباره** صبر کن تا صف ارسال خالی شود و از پیش‌نویس‌های مهم آیفون کپی بگیر. جفت‌سازی، داده‌های محلی برنامه را از نو می‌سازد. برای برگشت به نسخهٔ قبلی هم ممکن است به اسکن دوباره نیاز داشته باشی.
