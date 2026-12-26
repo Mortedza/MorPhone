@@ -10,7 +10,7 @@ final class PhoneUITests: TetherUITestCase {
         let suggestion = wait(element("keypad.suggestion"))
         XCTAssertTrue(suggestion.label.contains("Sara"))
         tap(suggestion)
-        XCTAssertTrue(element("keypad.number").label.contains("0101"))
+        XCTAssertEqual(element("keypad.number").label.filter(\.isNumber), "15550101")
     }
 
     // MARK: Recents
