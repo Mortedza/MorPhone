@@ -15,13 +15,281 @@ jobs:
       - name: Apply iPhone changes
         run: |
           git apply --unidiff-zero - <<'TETHER_PATCH'
+          diff --git a/ios/Island/Island.swift b/ios/Island/Island.swift
+          new file mode 100644
+          index 0000000..9de25c9
+          --- /dev/null
+          +++ b/ios/Island/Island.swift
+          @@ -0,0 +1,107 @@
+          +import ActivityKit
+          +import SwiftUI
+          +import WidgetKit
+          +
+          +@main
+          +struct TetherIsland: Widget {
+          +    var body: some WidgetConfiguration {
+          +        ActivityConfiguration(for: PhoneStatus.self) { context in
+          +            HStack(spacing: 14) {
+          +                Reception(context: context)
+          +                VStack(alignment: .leading, spacing: 5) {
+          +                    Text(context.attributes.name).font(.headline).lineLimit(1)
+          +                    Networks(context: context)
+          +                }
+          +                Spacer(minLength: 0)
+          +                Charge(context: context)
+          +            }
+          +            .padding(16)
+          +            .activityBackgroundTint(.black)
+          +            .foregroundStyle(.white)
+          +        } dynamicIsland: { context in
+          +            DynamicIsland {
+          +                DynamicIslandExpandedRegion(.leading) { Reception(context: context) }
+          +                DynamicIslandExpandedRegion(.center) {
+          +                    Text(context.attributes.name).font(.headline).lineLimit(1)
+          +                }
+          +                DynamicIslandExpandedRegion(.trailing) { Charge(context: context) }
+          +                DynamicIslandExpandedRegion(.bottom) {
+          +                    Networks(context: context).padding(.top, 5)
+          +                }
+          +            } compactLeading: {
+          +                Reception(context: context)
+          +            } compactTrailing: {
+          +                Charge(context: context)
+          +            } minimal: {
+          +                Reception(context: context)
+          +            }
+          +        }
+          +    }
+          +}
+          +
+          +private struct Reception: View {
+          +    let context: ActivityViewContext<PhoneStatus>
+          +    var body: some View {
+          +        if context.isStale || !context.state.connected {
+          +            Image(systemName: context.isStale ? "clock" : "antenna.radiowaves.left.and.right.slash")
+          +                .foregroundStyle(.orange)
+          +        } else if let line = context.state.lines.first {
+          +            Bars(level: line.bars)
+          +        } else {
+          +            Image(systemName: "link").foregroundStyle(.mint)
+          +        }
+          +    }
+          +}
+          +
+          +private struct Bars: View {
+          +    let level: Int
+          +    var body: some View {
+          +        HStack(alignment: .bottom, spacing: 1.5) {
+          +            ForEach(0..<4, id: \.self) { i in
+          +                RoundedRectangle(cornerRadius: 1)
+          +                    .fill(i < level ? Color.mint : Color.white.opacity(0.3))
+          +                    .frame(width: 3, height: CGFloat(4 + i * 3))
+          +            }
+          +        }.accessibilityLabel(Text("\(level)/4"))
+          +    }
+          +}
+          +
+          +private struct Charge: View {
+          +    let context: ActivityViewContext<PhoneStatus>
+          +    var body: some View {
+          +        if !context.isStale, context.state.connected, let battery = context.state.battery {
+          +            HStack(spacing: 1) {
+          +                if context.state.charging { Image(systemName: "bolt.fill").font(.caption2) }
+          +                Text("\(battery)%").monospacedDigit()
+          +            }
+          +            .font(.caption.weight(.semibold))
+          +            .foregroundStyle(battery <= 15 ? Color.red : Color.mint)
+          +            .lineLimit(1).minimumScaleFactor(0.75)
+          +        } else {
+          +            Image(systemName: "iphone").foregroundStyle(.secondary)
+          +        }
+          +    }
+          +}
+          +
+          +private struct Networks: View {
+          +    let context: ActivityViewContext<PhoneStatus>
+          +    var body: some View {
+          +        HStack(spacing: 12) {
+          +            if context.isStale {
+          +                Text("Status outdated")
+          +            } else if !context.state.connected {
+          +                Text("Disconnected")
+          +            } else if context.state.lines.isEmpty {
+          +                Text("Connected")
+          +            } else {
+          +                ForEach(context.state.lines, id: \.slot) { line in
+          +                    HStack(spacing: 5) {
+          +                        Text("SIM \(line.slot)").foregroundStyle(.secondary)
+          +                        Bars(level: line.bars)
+          +                        Text(line.network).lineLimit(1)
+          +                    }
+          +                }
+          +            }
+          +        }.font(.caption.weight(.medium))
+          +    }
+          +}
+          diff --git a/ios/Island/fa.lproj/Localizable.strings b/ios/Island/fa.lproj/Localizable.strings
+          new file mode 100644
+          index 0000000..c1236fe
+          --- /dev/null
+          +++ b/ios/Island/fa.lproj/Localizable.strings
+          @@ -0,0 +1,3 @@
+          +"Status outdated" = "وضعیت به‌روز نیست";
+          +"Disconnected" = "اتصال قطع است";
+          +"Connected" = "متصل";
+          diff --git a/ios/Shared/PhoneStatus.swift b/ios/Shared/PhoneStatus.swift
+          new file mode 100644
+          index 0000000..df169a0
+          --- /dev/null
+          +++ b/ios/Shared/PhoneStatus.swift
+          @@ -0,0 +1,18 @@
+          +import ActivityKit
+          +import Foundation
+          +
+          +@available(iOS 16.2, *)
+          +struct PhoneStatus: ActivityAttributes {
+          +    struct Line: Codable, Hashable {
+          +        let slot: Int
+          +        let bars: Int
+          +        let network: String
+          +    }
+          +    struct ContentState: Codable, Hashable {
+          +        let connected: Bool
+          +        let battery: Int?
+          +        let charging: Bool
+          +        let lines: [Line]
+          +    }
+          +    let name: String
+          +}
+          diff --git a/ios/Tether/App/LinkActivity.swift b/ios/Tether/App/LinkActivity.swift
+          new file mode 100644
+          index 0000000..f710ca2
+          --- /dev/null
+          +++ b/ios/Tether/App/LinkActivity.swift
+          @@ -0,0 +1,86 @@
+          +import ActivityKit
+          +import SwiftUI
+          +import TetherCore
+          +
+          +@available(iOS 16.2, *)
+          +@MainActor
+          +enum LinkActivity {
+          +    typealias Live = Activity<PhoneStatus>
+          +    static var current: Live? {
+          +        Live.activities.first { $0.activityState == .active || $0.activityState == .stale }
+          +    }
+          +
+          +    static func content(_ model: AppModel) -> ActivityContent<PhoneStatus.ContentState> {
+          +        let connected = model.linkState.isConnected
+          +        let phone = connected ? model.liveStatus : nil
+          +        let lines = phone?.sims.prefix(2).map { sim in
+          +            PhoneStatus.Line(slot: sim.slot + 1, bars: sim.hasService ? sim.signal : 0,
+          +                             network: sim.hasService ? (sim.net ?? sim.carrier) :
+          +                                (sim.service == "emergency" ? "SOS" : String(localized: "No service")))
+          +        } ?? []
+          +        let state = PhoneStatus.ContentState(connected: connected, battery: phone?.battery,
+          +                                             charging: phone?.charging ?? false, lines: lines)
+          +        return ActivityContent(state: state, staleDate: Date().addingTimeInterval(900))
+          +    }
+          +
+          +    static func refresh(_ model: AppModel) {
+          +        guard let live = current else { return }
+          +        let next = content(model)
+          +        if live.content.state == next.state, let expiry = live.content.staleDate,
+          +           expiry.timeIntervalSinceNow > 600 { return }
+          +        Task { await live.update(next) }
+          +    }
+          +
+          +    static func end() {
+          +        for live in Live.activities {
+          +            Task { await live.end(nil, dismissalPolicy: .immediate) }
+          +        }
+          +    }
+          +}
+          +
+          +@available(iOS 16.2, *)
+          +struct LinkActivityControl: View {
+          +    @Environment(\.appModel) private var model
+          +    @Environment(\.scenePhase) private var phase
+          +    @State private var active = false
+          +    @State private var failed = false
+          +    @State private var observed: Activity<PhoneStatus>?
+          +
+          +    var body: some View {
+          +        Button {
+          +            if active {
+          +                LinkActivity.end()
+          +                observed = nil
+          +                active = false
+          +            } else {
+          +                do {
+          +                    observed = try LinkActivity.current ?? Activity<PhoneStatus>.request(
+          +                        attributes: PhoneStatus(name: model.peerName),
+          +                        content: LinkActivity.content(model), pushType: nil)
+          +                    active = true
+          +                } catch { failed = true }
+          +            }
+          +        } label: {
+          +            Label(active ? "Stop Live Activity" : "Show on Dynamic Island", systemImage: "iphone")
+          +        }
+          +        .onAppear { sync() }
+          +        .onChangeCompat(of: phase) { if $0 == .active { sync() } }
+          +        .task(id: observed?.id) {
+          +            guard let live = observed else { return }
+          +            for await state in live.activityStateUpdates {
+          +                guard !Task.isCancelled else { return }
+          +                if state == .ended || state == .dismissed { sync(); break }
+          +            }
+          +        }
+          +        .alert("Live Activity unavailable", isPresented: $failed) {
+          +            Button("OK") {}
+          +        } message: {
+          +            Text("Check Live Activities in iPhone Settings and keep the app extension when signing.")
+          +        }
+          +    }
+          +
+          +    private func sync() {
+          +        observed = LinkActivity.current
+          +        active = observed != nil
+          +    }
+          +}
+          diff --git a/ios/Tether/Model/AppModel.swift b/ios/Tether/Model/AppModel.swift
+          index a67442f..e4c7a77 100644
+          --- a/ios/Tether/Model/AppModel.swift
+          +++ b/ios/Tether/Model/AppModel.swift
+          @@ -447,0 +448 @@ final class AppModel {
+          +        if #available(iOS 16.2, *) { LinkActivity.end() }
+          @@ -455,0 +457 @@ final class AppModel {
+          +        if #available(iOS 16.2, *) { LinkActivity.end() }
+          @@ -765,0 +768 @@ final class AppModel {
+          +        defer { if #available(iOS 16.2, *) { LinkActivity.refresh(self) } }
+          @@ -810,0 +814 @@ final class AppModel {
+          +                if #available(iOS 16.2, *) { LinkActivity.refresh(self) }
+          diff --git a/ios/Tether/Resources/Info.plist b/ios/Tether/Resources/Info.plist
+          index e712d72..6c0564f 100644
+          --- a/ios/Tether/Resources/Info.plist
+          +++ b/ios/Tether/Resources/Info.plist
+          @@ -4,0 +5,2 @@
+          +	<key>NSSupportsLiveActivities</key>
+          +	<true/>
           diff --git a/ios/Tether/Resources/fa.lproj/Localizable.strings b/ios/Tether/Resources/fa.lproj/Localizable.strings
-          index 54c5064..157dc63 100644
+          index 54c5064..85e4475 100644
           --- a/ios/Tether/Resources/fa.lproj/Localizable.strings
           +++ b/ios/Tether/Resources/fa.lproj/Localizable.strings
-          @@ -98,0 +99,2 @@
+          @@ -1,0 +2,4 @@
+          +"Stop Live Activity" = "توقف فعالیت زنده";
+          +"Show on Dynamic Island" = "نمایش در داینامیک آیلند";
+          +"Live Activity unavailable" = "فعالیت زنده در دسترس نیست";
+          +"Check Live Activities in iPhone Settings and keep the app extension when signing." = "فعالیت‌های زنده را در تنظیمات آیفون بررسی کنید و هنگام امضا افزونهٔ برنامه را نگه دارید.";
+          @@ -98,0 +103,2 @@
           +"Outgoing call" = "تماس خروجی";
           +"Declined call" = "تماس ردشده";
+          diff --git a/ios/Tether/Views/LinkViews.swift b/ios/Tether/Views/LinkViews.swift
+          index 0bbeafa..7e23bf5 100644
+          --- a/ios/Tether/Views/LinkViews.swift
+          +++ b/ios/Tether/Views/LinkViews.swift
+          @@ -44,0 +45 @@ struct LinkView: View {
+          +                        if #available(iOS 16.2, *) { LinkActivityControl() }
           diff --git a/ios/Tether/Views/MessagesViews.swift b/ios/Tether/Views/MessagesViews.swift
           index 3683525..14e5e8e 100644
           --- a/ios/Tether/Views/MessagesViews.swift
@@ -174,6 +442,41 @@ jobs:
           -        .preferredColorScheme(.dark)
           -        .tint(Color("AccentColor"))
           +        .tint(.blue)
+          diff --git a/ios/project.yml b/ios/project.yml
+          index b172bde..093af02 100644
+          --- a/ios/project.yml
+          +++ b/ios/project.yml
+          @@ -29,0 +30 @@ targets:
+          +      - path: Shared
+          @@ -30,0 +32,2 @@ targets:
+          +      - target: TetherIsland
+          +        embed: true
+          @@ -52,0 +56,25 @@ targets:
+          +  TetherIsland:
+          +    type: app-extension
+          +    platform: iOS
+          +    deploymentTarget: "16.2"
+          +    sources:
+          +      - path: Shared
+          +      - path: Island
+          +    configFiles:
+          +      Debug: Config/Tether.xcconfig
+          +      Release: Config/Tether.xcconfig
+          +    settings:
+          +      base:
+          +        PRODUCT_BUNDLE_IDENTIFIER: $(TETHER_BUNDLE_ID).island
+          +        APPLICATION_EXTENSION_API_ONLY: YES
+          +        SKIP_INSTALL: YES
+          +        TARGETED_DEVICE_FAMILY: "1,2"
+          +        GENERATE_INFOPLIST_FILE: NO
+          +    info:
+          +      path: Island/Info.plist
+          +      properties:
+          +        CFBundleDisplayName: Tether
+          +        CFBundleShortVersionString: $(MARKETING_VERSION)
+          +        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+          +        NSExtension:
+          +          NSExtensionPointIdentifier: com.apple.widgetkit-extension
           TETHER_PATCH
       - name: Build unsigned iPhone app
         working-directory: ios
@@ -189,10 +492,10 @@ jobs:
           xcodebuild -project Tether.xcodeproj -scheme Tether -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build-release -skipMacroValidation CODE_SIGNING_ALLOWED=NO build -quiet
           mkdir Payload
           cp -R build-release/Build/Products/Release-iphoneos/*.app Payload/
-          zip -qry Tether-iPhone.ipa Payload
+          zip -qry Tether-Island.ipa Payload
       - name: Save IPA to a private draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          shasum -a 256 ios/Tether-iPhone.ipa
-          gh release create "ipa-$GITHUB_RUN_ID" ios/Tether-iPhone.ipa --repo "$GITHUB_REPOSITORY" --draft --title "Tether iPhone $GITHUB_RUN_ID" --notes "Unsigned personal build" --target "$GITHUB_SHA"
+          shasum -a 256 ios/Tether-Island.ipa
+          gh release create "ipa-$GITHUB_RUN_ID" ios/Tether-Island.ipa --repo "$GITHUB_REPOSITORY" --draft --title "Tether Island $GITHUB_RUN_ID" --notes "Unsigned personal build" --target "$GITHUB_SHA"
