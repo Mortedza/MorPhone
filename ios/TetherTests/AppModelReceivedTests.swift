@@ -38,6 +38,19 @@ final class AppModelReceivedTests: XCTestCase {
         for text in ["", "123", "سلام 😂", "😂😂😂😂"] { XCTAssertFalse(Bubble.emojiOnly(text)) }
     }
 
+    func testDisconnectHistorySurvivesReconnect() {
+        m.linkChanged(.connected(transport: "l2cap"))
+        m.linkChanged(.searching)
+        XCTAssertNotNil(m.data.lastDisconnectAt)
+        XCTAssertNil(m.data.lastDisconnectReason)
+        m.linkFailed("Transport closed")
+        XCTAssertEqual(m.data.lastDisconnectReason, "Transport closed")
+        let recorded = m.data.lastDisconnectAt
+        m.linkChanged(.connected(transport: "l2cap"))
+        XCTAssertEqual(m.data.lastDisconnectAt, recorded)
+        XCTAssertEqual(m.data.lastDisconnectReason, "Transport closed")
+    }
+
     // MARK: SMS
 
     /// A sync page builds conversations, newest first, with unread counts; the last page records the sync point.
