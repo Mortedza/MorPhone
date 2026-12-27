@@ -460,6 +460,7 @@ final class AppModel {
     // MARK: actions
 
     func pair(_ code: PairingCode) {
+        Notifications.shared.cancelLinkDisconnect()
         if #available(iOS 16.2, *) { LinkActivity.end() }
         lastError = nil
         lastPhoneUpdate = nil
@@ -472,6 +473,7 @@ final class AppModel {
     }
 
     func unpair() {
+        Notifications.shared.cancelLinkDisconnect()
         if #available(iOS 16.2, *) { LinkActivity.end() }
         link.unpair()
         lastPhoneUpdate = nil
@@ -809,7 +811,7 @@ final class AppModel {
             data.lastDisconnectAt = Date()
             data.lastDisconnectReason = nil
             persist()
-            if !Self.runningTests { Notifications.shared.scheduleLinkDisconnect() }
+            if !Self.runningTests && s != .unpaired { Notifications.shared.scheduleLinkDisconnect() }
             hasLiveStatus = false
             lastStatusRequest = nil
             extensionPort.isUp = false
