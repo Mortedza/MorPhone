@@ -177,7 +177,8 @@ struct KeypadView: View {
                         Label("Paste", systemImage: "doc.on.clipboard")
                     }
                 }
-            if !matches.isEmpty {
+            ZStack(alignment: .top) {
+              if !matches.isEmpty {
                 VStack(spacing: 0) {
                     Button { number = matches[0].number } label: {
                         HStack(spacing: 10) {
@@ -209,7 +210,9 @@ struct KeypadView: View {
                 .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
                 .frame(maxWidth: 340)
                 .padding(.horizontal, 24)
+              }
             }
+            .frame(height: 79)
             SimPicker(sub: $sub)
             VStack(spacing: 14) {
                 ForEach(keys.indices, id: \.self) { r in

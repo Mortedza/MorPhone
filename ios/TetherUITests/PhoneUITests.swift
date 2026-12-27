@@ -4,6 +4,19 @@ import XCTest
 /// 10–12 unknown numbers (a test number, a short code, a USSD code).
 final class PhoneUITests: TetherUITestCase {
 
+    func testKeypadDoesNotMoveWhenSuggestionsAppear() {
+        launch()
+        openTab("Keypad")
+        let key = wait(element("key.1"))
+        let original = key.frame
+        for digit in ["0", "1", "0", "1"] { tap(element("key.\(digit)")) }
+        wait(element("keypad.suggestion"))
+        XCTAssertEqual(key.frame.minY, original.minY, accuracy: 1)
+        for _ in 0..<4 { tap(element("keypad.delete")) }
+        waitGone(element("keypad.suggestion"))
+        XCTAssertEqual(key.frame.minY, original.minY, accuracy: 1)
+    }
+
     func testKeypadSuggestsMatchingContact() {
         launch(["-TetherDemoKeypad", "0101"])
         openTab("Keypad")
