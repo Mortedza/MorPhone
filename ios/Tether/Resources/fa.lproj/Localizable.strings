@@ -416,7 +416,7 @@
 "Last disconnect" = "آخرین قطع اتصال";
 "Disconnect reason unavailable" = "علت قطع اتصال مشخص نیست";
 "No disconnect recorded" = "قطعی ثبت نشده است";
-"Unknown" = "نامشخص";
+"Status unavailable" = "وضعیت نامشخص";
 "Check Bluetooth on both phones and open MorPhone on the Android phone." = "بلوتوث هر دو گوشی را بررسی کنید و MorPhone را روی گوشی اندروید باز کنید.";
 
 "Pin" = "سنجاق";

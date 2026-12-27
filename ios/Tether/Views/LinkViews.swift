@@ -56,7 +56,7 @@ struct LinkView: View {
                             } else {
                                 Text("No disconnect recorded").font(.footnote).foregroundStyle(.secondary)
                             }
-                            LabeledContent("Audio helper", value: model.liveStatus?.helper.state ?? String(localized: "Unknown"))
+                            LabeledContent("Audio helper", value: model.liveStatus?.helper.state ?? String(localized: "Status unavailable"))
                             if !model.linkState.isConnected {
                                 Text("Check Bluetooth on both phones and open MorPhone on the Android phone.")
                                     .font(.footnote).foregroundStyle(.secondary)
