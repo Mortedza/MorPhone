@@ -8,6 +8,7 @@ struct MessagesView: View {
     @State private var search = ""
     @AppStorage("morphone.pinnedThreads") private var pinnedThreads = ""
     @State private var path: [Int64] = []
+    @State private var searchMessage: Int64?
     @State private var composing = false
     @State private var composeTo = ""
     @State private var deleting: Conversation?
@@ -59,7 +60,7 @@ struct MessagesView: View {
             if selecting { selection = new; return }
             guard path.isEmpty else { return }
             if !search.isEmpty {
-                if let id = new.first, let hit = searchHits.first(where: { $0.id == id }) { path = [hit.thread] }
+                if let id = new.first, let hit = searchHits.first(where: { $0.id == id }) { searchMessage = hit.id; path = [hit.thread] }
                 return
             }
             if new.count > 1 {
@@ -103,7 +104,7 @@ struct MessagesView: View {
                     let hits = searchHits
                     if hits.isEmpty { Text("No results").foregroundStyle(.secondary) }
                     ForEach(hits) { m in
-                        Button { path = [m.thread] } label: {
+                        Button { searchMessage = m.id; path = [m.thread] } label: {
                             HStack(spacing: 10) {
                                 Avatar(name: model.displayName(m.addr), photo: model.photo(for: m.addr), size: 44)
                                     .accessibilityHidden(true)
@@ -379,6 +380,7 @@ struct ConversationRow: View {
 struct ThreadView: View {
     @Environment(\.appModel) private var model
     let thread: Int64
+    var targetMessage: Int64? = nil
     var goBack: () -> Void
     @State private var sub: Int?
     @State private var confirmDelete = false
@@ -502,6 +504,8 @@ struct ThreadView: View {
                                 picked.formSymmetricDifference([r.message.id])
                             })
                             .padding(.bottom, r.tail ? 8 : 2)
+                            .background(r.message.id == targetMessage ? Color.yellow.opacity(0.18) : Color.clear,
+                                        in: RoundedRectangle(cornerRadius: 16))
                             .id(r.message.id)
                         if let st = r.status {
                             Text(st).font(.caption2.weight(r.failed ? .semibold : .regular))
@@ -517,6 +521,14 @@ struct ThreadView: View {
                 .padding(.horizontal, 12).padding(.vertical, 8)
             }
             .accessibilityIdentifier("thread.transcript")
+            .onAppear {
+                guard let targetMessage,
+                      let index = reacted.messages.firstIndex(where: { $0.id == targetMessage }) else { return }
+                shownCount = max(shownCount, reacted.messages.count - index)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    proxy.scrollTo(targetMessage, anchor: .center)
+                }
+            }
             .bottomAnchoredCompat(proxy, last: reacted.messages.isEmpty ? nil : ThreadView.endID)
             .scrollDismissesKeyboard(.interactively)
             // A new text, a sent text taking its place from the Android phone (same count, new id) or its status changing:
