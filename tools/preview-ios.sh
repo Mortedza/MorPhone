@@ -28,13 +28,13 @@ capture active -TetherDemoCall
 capture link -TetherDemoPhoneTools
 capture persian -TetherDemoThread -TetherDemoPreviewTexts -AppleLanguages '(fa)' -AppleLocale fa_IR
 xcrun simctl terminate "$device" "$bundle" || true
-xcodebuild "${args[@]}" -resultBundlePath Personal.xcresult -parallel-testing-enabled NO -only-testing:TetherTests/AppModelReceivedTests/testPersonalStatusRefresh -only-testing:TetherTests/AppModelReceivedTests/testPersonalEmojiRendering test
+xcodebuild "${args[@]}" -resultBundlePath Personal.xcresult -parallel-testing-enabled NO -only-testing:TetherTests/AppModelReceivedTests/testDisconnectHistorySurvivesReconnect -only-testing:TetherTests/AppModelReceivedTests/testPersonalStatusRefresh -only-testing:TetherTests/AppModelReceivedTests/testPersonalEmojiRendering test
 
 xcrun xcresulttool get test-results summary --path Personal.xcresult | python3 -c '
 import json, sys
 summary = json.load(sys.stdin)
 print("Personal tests passed:", summary["passedTests"])
-assert summary["passedTests"] >= 2 and summary["failedTests"] == 0'
+assert summary["passedTests"] >= 3 and summary["failedTests"] == 0'
 
 xcodebuild -project Tether.xcodeproj -scheme TetherUI -configuration Debug -destination "id=$device" -derivedDataPath preview-build -skipMacroValidation CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO -only-testing:TetherUITests/MessagesUITests/testTappingAConversationOpensItAndBackReturns -resultBundlePath BackTest.xcresult test || { xcrun xcresulttool get test-results tests --path BackTest.xcresult; xcrun xcresulttool get test-results summary --path BackTest.xcresult; exit 65; }
 xcrun xcresulttool get test-results summary --path BackTest.xcresult | python3 -c 'import json,sys; s=json.load(sys.stdin); print("Back UI tests passed:",s["passedTests"]); assert s["passedTests"] >= 1 and s["failedTests"] == 0'
