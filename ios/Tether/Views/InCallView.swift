@@ -41,6 +41,14 @@ struct InCallView: View {
             }
             .foregroundStyle(.white)
             .preferredColorScheme(.dark)
+            .alert("Audio route unavailable", isPresented: Binding(
+                get: { model.audioRouteError != nil },
+                set: { if !$0 { model.audioRouteError = nil } }
+            )) {
+                Button("OK") { model.audioRouteError = nil }
+            } message: {
+                Text(model.audioRouteError ?? "")
+            }
             .animation(.easeInOut(duration: 0.2), value: keypad)
             .onChangeCompat(of: call.uuid) { _ in keypad = false; typed = "" }
         }

@@ -421,3 +421,7 @@
 
 "Pin" = "سنجاق";
 "Unpin" = "برداشتن سنجاق";
+
+"Audio route unavailable" = "مسیر صدا در دسترس نیست";
+"That audio device is not available. Try again after the call connects." = "این دستگاه صدا در دسترس نیست. پس از برقراری تماس دوباره تلاش کنید.";
+"The iPhone could not switch to that audio device. Check the call's audio menu and try again." = "آیفون نتوانست به این دستگاه صدا تغییر مسیر دهد. منوی صدای تماس را بررسی و دوباره تلاش کنید.";

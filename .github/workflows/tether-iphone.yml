@@ -1,5 +1,11 @@
 name: Tether iPhone
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      run_preview:
+        description: Run simulator checks
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -37,6 +43,7 @@ jobs:
           gh release create "ipa-$GITHUB_RUN_ID" ios/Tether-Island.ipa --repo "$GITHUB_REPOSITORY" --draft --title "Tether Island $GITHUB_RUN_ID" --notes "Unsigned personal build" --target "$GITHUB_SHA"
 
   preview:
+    if: ${{ inputs.run_preview }}
     runs-on: macos-15
     timeout-minutes: 45
     steps:

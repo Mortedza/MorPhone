@@ -114,6 +114,7 @@ final class AppModel {
         }
     }
     var lastError: String?
+    var audioRouteError: String?
     /// Short confirmation ("Copied") shown for a moment at the bottom.
     var notice: String?
     @PerceptionIgnored private var noticeTask: Task<Void, Never>?

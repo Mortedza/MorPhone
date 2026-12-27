@@ -140,6 +140,8 @@ final class CallController: NSObject {
 
     /// The user's speaker choice for the current call; applied whenever the audio session is (re)activated.
     private var speakerWanted = false
+    private var pendingRoute: String?
+    private var routeCheck: Task<Void, Never>?
     /// CallKit has activated the call's audio session (didActivate until didDeactivate).
     private(set) var audioSessionActive = false
     /// Calls ended from our own call screen: CallKit's end action that follows must not act twice.
@@ -219,20 +221,45 @@ final class CallController: NSObject {
 
     /// Moves the call's audio to an option of the audio menu (iPhone, Speaker, a headset or the car).
     func selectRoute(_ id: String) {
-        let s = AVAudioSession.sharedInstance()
-        let mic = s.availableInputs?.first { $0.portType == .builtInMic }
-        let plan = AudioRoutes.plan(for: id, builtInMicUID: mic?.uid)
-        speakerWanted = plan.speakerOverride
-        model.callScreen?.speaker = plan.speakerOverride   // at once; the route notification confirms or corrects it
-        model.callScreen?.selectedRoute = id
+        routeCheck?.cancel()
+        guard audioSessionActive else {
+            pendingRoute = id
+            speakerWanted = id == RouteOption.speakerID
+            model.callScreen?.selectedRoute = id
+            return
+        }
+        pendingRoute = nil
+        let session = AVAudioSession.sharedInstance()
+        let builtin = session.availableInputs?.first { $0.portType == .builtInMic }
+        let isBuiltin = id == RouteOption.iPhoneID || id == RouteOption.speakerID
+        let input = isBuiltin ? builtin : session.availableInputs?.first { $0.uid == id }
+        guard let input else {
+            LinkJournal.shared.add("audio route selection failed: input unavailable")
+            model.audioRouteError = String(localized: "That audio device is not available. Try again after the call connects.")
+            routeChanged()
+            return
+        }
         do {
-            let port = plan.preferredInputUID.flatMap { uid in s.availableInputs?.first { $0.uid == uid } }
-            if plan.preferredInputUID != nil && port == nil { NSLog("[calls] route %@ no longer available", id) }
-            if !plan.speakerOverride { try s.overrideOutputAudioPort(.none) }
-            try s.setPreferredInput(port)
-            if plan.speakerOverride { try s.overrideOutputAudioPort(.speaker) }
-        } catch { NSLog("[calls] route change failed: %@", "\(error)") }
-        routeChanged()
+            // Clear the previous speaker override before selecting an input. An HFP input also selects its output.
+            try session.overrideOutputAudioPort(.none)
+            try session.setPreferredInput(input)
+            if id == RouteOption.speakerID { try session.overrideOutputAudioPort(.speaker) }
+            speakerWanted = id == RouteOption.speakerID
+            routeChanged()
+            let callID = model.callScreen?.uuid
+            routeCheck = Task { @MainActor [weak self] in
+                do { try await Task.sleep(nanoseconds: 1_000_000_000) } catch { return }
+                guard let self, self.audioSessionActive, self.model.callScreen?.uuid == callID else { return }
+                self.routeChanged()
+                guard self.model.callScreen?.selectedRoute != id else { return }
+                LinkJournal.shared.add("audio route selection not confirmed by system")
+                self.model.audioRouteError = String(localized: "The iPhone could not switch to that audio device. Check the call's audio menu and try again.")
+            }
+        } catch {
+            LinkJournal.shared.add("audio route selection failed: \((error as NSError).code)")
+            model.audioRouteError = String(localized: "The iPhone could not switch to that audio device. Check the call's audio menu and try again.")
+            routeChanged()
+        }
     }
 
     // MARK: CallKit
@@ -504,6 +531,8 @@ final class CallController: NSObject {
         if !hasCalls && toneCall == nil {
             model.audio.stop()
             speakerWanted = false
+            pendingRoute = nil
+            routeCheck?.cancel()
             lastLoggedRoute = nil
             try? AVAudioSession.sharedInstance().setPreferredInput(nil)   // the next call starts on the system's route
         }
@@ -555,6 +584,7 @@ final class CallController: NSObject {
         for (_, uuid) in uuids { reportEnded(uuid, .failed) }
         uuids.removeAll(); cids.removeAll(); lastState.removeAll(); info.removeAll(); remote.removeAll()
         if let p = pendingOutgoing { reportEnded(p, .failed); pendingOutgoing = nil }
+        pendingRoute = nil; routeCheck?.cancel()
         hungUp.reset(); answers.reset(); endedHere.removeAll(); answeredHere.removeAll(); startPerformed.removeAll(); mirrored.removeAll()
         reportedConnecting.removeAll(); reportedConnected.removeAll(); cancelledDialAt = nil; speakerWanted = false
         holdRequested.removeAll(); dialWatchdog?.cancel(); pendingNumber = ""; cancelledNumber = ""
@@ -755,7 +785,8 @@ extension CallController {
     func sessionDidActivate() {
         LinkJournal.shared.add("audio session activated")
         audioSessionActive = true
-        applySpeaker()   // a speaker choice made while connecting; a headset or car keeps the call
+        if let route = pendingRoute { selectRoute(route) }
+        else { applySpeaker() }
         model.audio.sessionActivated()
     }
 
