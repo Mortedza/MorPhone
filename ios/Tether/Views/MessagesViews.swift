@@ -290,7 +290,7 @@ struct MessagesView: View {
                 .environment(\.appModel, AppModel.shared).environment(\.router, Router.shared)
             }
             .onChangeCompat(of: router.openThread) { t in
-                if let t { finishSelecting(); path = [t]; router.openThread = nil }
+                if let t { finishSelecting(); searchMessage = nil; path = [t]; router.openThread = nil }
             }
             // "Send message" on a number inside a bubble: its conversation, or a new one.
             .onChangeCompat(of: router.composeTo) { n in
@@ -462,6 +462,10 @@ struct ThreadView: View {
         let msgs = model.messages(thread: thread)
         // Reaction texts show on the message they quote, not as bubbles of their own.
         let reacted = ReactedThread(msgs)
+        let targetRow = targetMessage.flatMap { target in
+            reacted.messages.contains(where: { $0.id == target }) ? target :
+                reacted.folded.first(where: { $0.value.contains(target) })?.key
+        }
         let name = model.displayName(address)
         // In the transcript's order, of the bubbles shown (reaction texts folded into one are not); a message deleted
         // meanwhile is no longer selected.
@@ -504,7 +508,7 @@ struct ThreadView: View {
                                 picked.formSymmetricDifference([r.message.id])
                             })
                             .padding(.bottom, r.tail ? 8 : 2)
-                            .background(r.message.id == targetMessage ? Color.yellow.opacity(0.18) : Color.clear,
+                            .background(r.message.id == targetRow ? Color.yellow.opacity(0.18) : Color.clear,
                                         in: RoundedRectangle(cornerRadius: 16))
                             .id(r.message.id)
                         if let st = r.status {
@@ -522,11 +526,11 @@ struct ThreadView: View {
             }
             .accessibilityIdentifier("thread.transcript")
             .onAppear {
-                guard let targetMessage,
-                      let index = reacted.messages.firstIndex(where: { $0.id == targetMessage }) else { return }
+                guard let targetRow,
+                      let index = reacted.messages.firstIndex(where: { $0.id == targetRow }) else { return }
                 shownCount = max(shownCount, reacted.messages.count - index)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    proxy.scrollTo(targetMessage, anchor: .center)
+                    proxy.scrollTo(targetRow, anchor: .center)
                 }
             }
             .bottomAnchoredCompat(proxy, last: reacted.messages.isEmpty ? nil : ThreadView.endID)
