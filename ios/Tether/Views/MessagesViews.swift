@@ -6,6 +6,7 @@ struct MessagesView: View {
     @Environment(\.appModel) private var model
     @Environment(\.router) private var router
     @State private var search = ""
+    @AppStorage("morphone.pinnedThreads") private var pinnedThreads = ""
     @State private var path: [Int64] = []
     @State private var composing = false
     @State private var composeTo = ""
@@ -17,6 +18,16 @@ struct MessagesView: View {
     @State private var confirmDeleteSelected = false
     /// "Read All" from the row at the top of the list: asks first (it marks the texts read on the Android phone too).
     @State private var confirmReadAll = false
+
+    private var pinnedIDs: Set<Int64> {
+        Set(pinnedThreads.split(separator: ",").compactMap { Int64($0) })
+    }
+
+    private func togglePinned(_ thread: Int64) {
+        var ids = pinnedIDs
+        if ids.contains(thread) { ids.remove(thread) } else { ids.insert(thread) }
+        pinnedThreads = ids.sorted().map(String.init).joined(separator: ",")
+    }
 
     private var selecting: Bool { editMode.isEditing }
     private var visibleConversations: [Conversation] {
@@ -69,6 +80,9 @@ struct MessagesView: View {
     }
 
     @ViewBuilder private func conversationMenu(_ c: Conversation) -> some View {
+        Button { togglePinned(c.thread) } label: {
+            Label(pinnedIDs.contains(c.thread) ? "Unpin" : "Pin", systemImage: pinnedIDs.contains(c.thread) ? "pin.slash" : "pin")
+        }
         muteButton(c)
         if model.isBlocked(c.address) {
             Button { model.setBlocked(c.address, false) } label: { Label("Unblock", systemImage: "hand.raised.slash") }
@@ -108,7 +122,26 @@ struct MessagesView: View {
                         .accessibilityIdentifier("searchHit.\(m.id)")
                     }
                 } else {
-                    ForEach(visibleConversations) { c in
+                    if !selecting {
+                        let pinned = visibleConversations.filter { pinnedIDs.contains($0.thread) }
+                        if !pinned.isEmpty {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(alignment: .top, spacing: 20) {
+                                    ForEach(pinned) { c in
+                                        Button { path = [c.thread] } label: {
+                                            VStack(spacing: 5) {
+                                                Avatar(name: model.displayName(c.address), photo: model.photo(for: c.address), size: 68)
+                                                Text(model.displayName(c.address)).font(.caption).lineLimit(1)
+                                            }.frame(width: 82)
+                                        }.buttonStyle(.plain)
+                                            .accessibilityIdentifier("pinned.\(c.thread)")
+                                            .contextMenu { conversationMenu(c) }
+                                    }
+                                }.padding(.vertical, 8)
+                            }.listRowSeparator(.hidden)
+                        }
+                    }
+                    ForEach(visibleConversations.filter { selecting || !pinnedIDs.contains($0.thread) }) { c in
                         Group {
                             if selecting {
                                 ConversationRow(conversation: c)
@@ -134,6 +167,9 @@ struct MessagesView: View {
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button(role: .destructive) { deleting = c } label: { Label("Delete", systemImage: "trash") }
                                 muteButton(c).tint(.indigo)
+                                Button { togglePinned(c.thread) } label: {
+                                    Label(pinnedIDs.contains(c.thread) ? "Unpin" : "Pin", systemImage: "pin")
+                                }.tint(.orange)
                             }
                             .contextMenu { conversationMenu(c) }
                     }

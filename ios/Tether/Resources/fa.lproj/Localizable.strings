@@ -418,3 +418,6 @@
 "No disconnect recorded" = "قطعی ثبت نشده است";
 "Unknown" = "نامشخص";
 "Check Bluetooth on both phones and open MorPhone on the Android phone." = "بلوتوث هر دو گوشی را بررسی کنید و MorPhone را روی گوشی اندروید باز کنید.";
+
+"Pin" = "سنجاق";
+"Unpin" = "برداشتن سنجاق";
