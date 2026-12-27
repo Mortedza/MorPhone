@@ -57,4 +57,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "preview-$GITHUB_RUN_ID" ios/preview/*.png --draft --title "Simulator $GITHUB_RUN_ID" --notes "Demo data only" --target "$GITHUB_SHA"
-
