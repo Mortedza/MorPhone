@@ -4,7 +4,7 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
           gh release create "ipa-$GITHUB_RUN_ID" ios/Tether-Island.ipa --repo "$GITHUB_REPOSITORY" --draft --title "Tether Island $GITHUB_RUN_ID" --notes "Unsigned personal build" --target "$GITHUB_SHA"
 
   preview:
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
