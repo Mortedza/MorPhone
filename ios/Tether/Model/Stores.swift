@@ -71,6 +71,8 @@ struct Snapshot: Codable {
     /// to, whichever came last (#97). Optional: older files lack it (then `threadSim`, else the newest incoming text).
     var textSim: [String: Int]?
     var lastStatus: StatusBody?
+    var lastDisconnectAt: Date?
+    var lastDisconnectReason: String?
     /// The first-call checks confirmed on this client. Older snapshots have no results.
     var firstCallChecks: Int?
     /// Blocked numbers / muted conversations as the Android phone last sent them (optional: older files lack it).

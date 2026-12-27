@@ -45,6 +45,23 @@ struct LinkView: View {
                             Text(failure).font(.footnote).foregroundStyle(.secondary)
                                 .textSelection(.enabled).accessibilityIdentifier("link.failure")
                         }
+                        DisclosureGroup("Connection details") {
+                            if let date = model.data.lastDisconnectAt {
+                                LabeledContent("Last disconnect") { Text(date, style: .date); Text(date, style: .time) }
+                                if let reason = model.data.lastDisconnectReason, !reason.isEmpty {
+                                    Text(reason).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
+                                } else {
+                                    Text("Disconnect reason unavailable").font(.footnote).foregroundStyle(.secondary)
+                                }
+                            } else {
+                                Text("No disconnect recorded").font(.footnote).foregroundStyle(.secondary)
+                            }
+                            LabeledContent("Audio helper", value: model.liveStatus?.helper.state ?? String(localized: "Unknown"))
+                            if !model.linkState.isConnected {
+                                Text("Check Bluetooth on both phones and open MorPhone on the Android phone.")
+                                    .font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
                         if #available(iOS 16.2, *) { LinkActivityControl() }
                     }
 

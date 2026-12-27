@@ -53,7 +53,9 @@ private struct CompactSide: View {
 private struct Connection: View {
     let context: ActivityViewContext<PhoneStatus>
     var body: some View {
-        if context.state.connected {
+        if context.state.connected && context.isStale {
+            Image(systemName: "clock.fill").foregroundStyle(.white).accessibilityLabel(Text("Status outdated"))
+        } else if context.state.connected {
             Image(systemName: "link").foregroundStyle(.white).accessibilityLabel(Text("Connected"))
         } else {
             Image(systemName: "antenna.radiowaves.left.and.right.slash")
@@ -71,7 +73,7 @@ private struct DualSignal: View {
     }
 
     var body: some View {
-        let lines = context.state.connected ? context.state.lines.sorted { $0.slot < $1.slot } : []
+        let lines = context.state.connected && !context.isStale ? context.state.lines.sorted { $0.slot < $1.slot } : []
         let stacked = lines.count != 1
         VStack(spacing: 1) {
             ForEach(0..<(stacked ? 2 : 1), id: \.self) { index in

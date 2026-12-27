@@ -409,3 +409,12 @@
 "Allowed" = "فعال";
 "Not allowed" = "غیرفعال";
 "Open notification settings" = "باز کردن تنظیمات اعلان";
+
+"Phone disconnected" = "اتصال گوشی قطع شد";
+"MorPhone has been disconnected for over a minute. Open Link to check its status." = "اتصال MorPhone بیش از یک دقیقه قطع بوده است. برای بررسی وضعیت، Link را باز کنید.";
+"Connection details" = "جزئیات اتصال";
+"Last disconnect" = "آخرین قطع اتصال";
+"Disconnect reason unavailable" = "علت قطع اتصال مشخص نیست";
+"No disconnect recorded" = "قطعی ثبت نشده است";
+"Unknown" = "نامشخص";
+"Check Bluetooth on both phones and open MorPhone on the Android phone." = "بلوتوث هر دو گوشی را بررسی کنید و MorPhone را روی گوشی اندروید باز کنید.";

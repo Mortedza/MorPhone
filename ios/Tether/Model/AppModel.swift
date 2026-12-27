@@ -799,13 +799,17 @@ final class AppModel {
             extensionPort.isUp = true
             extensions.linkUp(extensionPort)
             lastError = nil
-            lastLinkFailure = nil
+            Notifications.shared.cancelLinkDisconnect()
             requestSync()
             flushOutbox()
             // Paired and linked: ask for the microphone now, not when a call is answered from the lock screen.
             Microphone.askIfNeeded(paired: isPaired, foreground: appActive)
         }
         if !s.isConnected && wasConnected {
+            data.lastDisconnectAt = Date()
+            data.lastDisconnectReason = nil
+            persist()
+            if !Self.runningTests { Notifications.shared.scheduleLinkDisconnect() }
             hasLiveStatus = false
             lastStatusRequest = nil
             extensionPort.isUp = false
@@ -827,6 +831,10 @@ final class AppModel {
     func linkFailed(_ reason: String) {
         AppEvents.shared.add("link failed: \(reason)")
         lastLinkFailure = reason
+        if !linkState.isConnected, data.lastDisconnectAt != nil {
+            data.lastDisconnectReason = reason
+            persist()
+        }
         lastError = reason
     }
 

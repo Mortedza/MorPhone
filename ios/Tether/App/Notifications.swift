@@ -36,6 +36,23 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
         center.requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
     }
 
+    private let linkDisconnectID = "link-disconnected"
+
+    func scheduleLinkDisconnect() {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Phone disconnected")
+        content.body = String(localized: "MorPhone has been disconnected for over a minute. Open Link to check its status.")
+        content.sound = .default
+        center.add(UNNotificationRequest(identifier: linkDisconnectID, content: content,
+                    trigger: UNTimeIntervalNotificationTrigger(timeInterval: 60, repeats: false))) { error in
+            if let error { AppEvents.shared.add("Link notification failed: \((error as NSError).code)") }
+        }
+    }
+
+    func cancelLinkDisconnect() {
+        center.removePendingNotificationRequests(withIdentifiers: [linkDisconnectID])
+    }
+
     /// Shown as a communication notification, the way Messages does it: the sender's photo (or monogram)
     /// on the left, their name as the title, grouped per conversation.
     func showSms(_ m: Sms, from name: String, photo: String? = nil, sim: String? = nil) {
