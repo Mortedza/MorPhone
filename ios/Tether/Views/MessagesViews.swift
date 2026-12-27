@@ -281,7 +281,7 @@ struct MessagesView: View {
                     }
                 }
             }
-            .navigationDestination(for: Int64.self) { ThreadView(thread: $0, goBack: { path.removeAll() }) }
+            .navigationDestination(for: Int64.self) { ThreadView(thread: $0, targetMessage: searchMessage, goBack: { searchMessage = nil; path.removeAll() }) }
             .sheet(isPresented: $composing, onDismiss: { composeTo = "" }) {
                 ComposeView(initialTo: composeTo) { thread in
                     composing = false
