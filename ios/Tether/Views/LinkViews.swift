@@ -29,23 +29,12 @@ struct LinkView: View {
                     ) { scanning = true }
                 } else {
                     Section {
-                        HStack(spacing: 14) {
-                            Image(systemName: model.linkState.isConnected ? "antenna.radiowaves.left.and.right" : "antenna.radiowaves.left.and.right.slash")
-                                .font(.system(size: 34))
-                                .foregroundStyle(model.linkState.isConnected ? .teal : .secondary)
-                                .frame(width: 48)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(model.peerName).font(.headline)
-                                Text(stateLine).font(.subheadline).foregroundStyle(.secondary)
-                                if model.linkState == .searching {
-                                    Text("Open MorPhone on the Android phone and check that Bluetooth is enabled on both devices.")
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                        .padding(.vertical, 6)
+                        LinkOverview(name: model.peerName, state: stateLine,
+                                     connected: model.linkState.isConnected,
+                                     searching: model.linkState == .searching,
+                                     status: model.linkState.isConnected ? model.liveStatus : nil)
                         .accessibilityIdentifier("link.peer")
+                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                         if let updated = model.lastPhoneUpdate {
                             LabeledContent("Last update") { Text(updated, style: .relative) }
                                 .accessibilityIdentifier("link.lastUpdate")
@@ -95,7 +84,6 @@ struct LinkView: View {
 
                 if let s = model.liveStatus {
                     Section("Phone") {
-                        LabeledContent("Battery", value: "\(s.battery)%" + (s.charging ? " ⚡︎" : ""))
                         ForEach(s.sims) { sim in
                             LabeledContent {
                                 HStack(spacing: 6) { SimStatus(sim: sim, showName: false); Text(sim.carrier) }
@@ -345,6 +333,68 @@ struct LinkView: View {
         case .poweredOff: String(localized: "Bluetooth is off")
         case .unauthorized: String(localized: "Allow Bluetooth for MorPhone in Settings")
         case .unpaired: String(localized: "Not paired")
+        }
+    }
+}
+
+/// A compact overview of the currently linked SIM phone. Only live data is displayed here.
+private struct LinkOverview: View {
+    let name: String
+    let state: String
+    let connected: Bool
+    let searching: Bool
+    let status: StatusBody?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .center, spacing: 14) {
+                Image(systemName: "iphone.radiowaves.left.and.right")
+                    .font(.system(size: 27, weight: .medium))
+                    .foregroundStyle(connected ? Color.accentColor : Color.secondary)
+                    .frame(width: 56, height: 56)
+                    .background(Color.accentColor.opacity(connected ? 0.13 : 0.05), in: RoundedRectangle(cornerRadius: 18))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(name).font(.title3.weight(.semibold)).lineLimit(1)
+                    HStack(spacing: 6) {
+                        Circle().fill(connected ? Color.green : Color.orange).frame(width: 7, height: 7)
+                            .accessibilityHidden(true)
+                        Text(state).font(.subheadline).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            if let status {
+                Divider()
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Label("Battery", systemImage: status.charging ? "battery.100.bolt" : "battery.75")
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Text("\(status.battery)%").monospacedDigit().fontWeight(.semibold)
+                    }
+                    ForEach(status.sims) { sim in
+                        HStack {
+                            Label(sim.name, systemImage: "simcard")
+                                .lineLimit(1)
+                            Spacer(minLength: 8)
+                            SimStatus(sim: sim, showName: false)
+                        }
+                    }
+                }
+                .font(.subheadline)
+            } else if searching {
+                Text("Open MorPhone on the Android phone and check that Bluetooth is enabled on both devices.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(Color.accentColor.opacity(0.06))
         }
     }
 }
