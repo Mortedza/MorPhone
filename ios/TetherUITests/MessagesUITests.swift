@@ -5,6 +5,20 @@ import XCTest
 /// one-time code in message 15), 5 rich text, 6 an unknown number; 2, 3 and 4 have an unread message.
 final class MessagesUITests: TetherUITestCase {
 
+    func testPinConversation() {
+        launch()
+        openMessages()
+        hold(conversation(1))
+        tap(button("Pin"))
+        wait(element("pinned.1"))
+        tap(element("pinned.1"))
+        wait(bubble(1))
+        goBack()
+        hold(element("pinned.1"))
+        tap(button("Unpin"))
+        wait(conversation(1))
+    }
+
     func testListShowsConversations() {
         launch()
         openMessages()
